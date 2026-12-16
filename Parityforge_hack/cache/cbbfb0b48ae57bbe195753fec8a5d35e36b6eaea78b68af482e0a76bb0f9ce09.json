@@ -1,0 +1,69 @@
+{
+  "prompt_hash": "cbbfb0b48ae57bbe195753fec8a5d35e36b6eaea78b68af482e0a76bb0f9ce09",
+  "mode": "recorded_replay",
+  "model": "parityforge-deterministic-seed",
+  "temperature": 0,
+  "system": "You are a senior data quality engineer. Given ONLY table schemas, aggregate statistics, and transformation business rules (never raw data), propose edge-case test rows covering NULL join keys, boundary thresholds, zero denominators, rounding, and SCD2 transitions. Return strict JSON matching the schema.",
+  "user": "{\"pipeline_id\": \"pipeline_a_fraud_enrichment\", \"sources\": {\"src_customers\": {\"columns\": [{\"name\": \"customer_id\", \"type\": \"string\"}, {\"name\": \"country\", \"type\": \"string\"}, {\"name\": \"city\", \"type\": \"string\"}, {\"name\": \"annual_income\", \"type\": \"bigint\"}, {\"name\": \"credit_score\", \"type\": \"int\"}, {\"name\": \"customer_since\", \"type\": \"date\"}, {\"name\": \"account_type\", \"type\": \"string\"}, {\"name\": \"risk_level\", \"type\": \"string\"}, {\"name\": \"loan_status\", \"type\": \"string\"}], \"stats\": {\"columns\": {\"account_type\": {\"categories\": [\"Current\", \"Premium\", \"Savings\"], \"distinct_count\": 3, \"null_rate\": 0.0, \"type\": \"string\"}, \"annual_income\": {\"max\": 2994163, \"min\": 302866, \"null_rate\": 0.0, \"type\": \"bigint\"}, \"city\": {\"categories\": [\"Bengaluru\", \"Chennai\", \"Delhi\", \"Hyderabad\", \"London\", \"Mumbai\", \"San Francisco\"], \"distinct_count\": 7, \"null_rate\": 0.0, \"type\": \"string\"}, \"country\": {\"categories\": [\"Canada\", \"Germany\", \"India\", \"UK\", \"USA\"], \"distinct_count\": 5, \"null_rate\": 0.0, \"type\": \"string\"}, \"credit_score\": {\"max\": 900, \"min\": 300, \"null_rate\": 0.0, \"type\": \"int\"}, \"customer_id\": {\"distinct_count\": 1000, \"null_rate\": 0.0, \"type\": \"string\"}, \"customer_since\": {\"distinct_count\": 893, \"null_rate\": 0.0, \"type\": \"date\"}, \"loan_status\": {\"categories\": [\"Active\", \"Closed\", \"None\"], \"distinct_count\": 3, \"null_rate\": 0.0, \"type\": \"string\"}, \"risk_level\": {\"categories\": [\"High\", \"Low\", \"Medium\"], \"distinct_count\": 3, \"null_rate\": 0.0, \"type\": \"string\"}}, \"row_count\": 1000}, \"table\": \"dataset_1.customers\"}, \"src_devices\": {\"columns\": [{\"name\": \"device_id\", \"type\": \"string\"}, {\"name\": \"customer_id\", \"type\": \"string\"}, {\"name\": \"rooted\", \"type\": \"string\"}, {\"name\": \"trusted_device\", \"type\": \"string\"}], \"stats\": {\"columns\": {\"customer_id\": {\"distinct_count\": 773, \"null_rate\": 0.0, \"type\": \"string\"}, \"device_id\": {\"distinct_count\": 1500, \"null_rate\": 0.0, \"type\": \"string\"}, \"rooted\": {\"categories\": [\"No\", \"Yes\"], \"distinct_count\": 2, \"null_rate\": 0.0, \"type\": \"string\"}, \"trusted_device\": {\"categories\": [\"No\", \"Yes\"], \"distinct_count\": 2, \"null_rate\": 0.0, \"type\": \"string\"}}, \"row_count\": 1500}, \"table\": \"dataset_1.devices\"}, \"src_merchants\": {\"columns\": [{\"name\": \"merchant_id\", \"type\": \"string\"}, {\"name\": \"merchant_name\", \"type\": \"string\"}, {\"name\": \"category\", \"type\": \"string\"}, {\"name\": \"country\", \"type\": \"string\"}, {\"name\": \"risk_score\", \"type\": \"double\"}, {\"name\": \"fraud_history\", \"type\": \"string\"}], \"stats\": {\"columns\": {\"category\": {\"categories\": [\"Electronics\", \"Entertainment\", \"Food\", \"Grocery\", \"Healthcare\", \"Retail\", \"Travel\"], \"distinct_count\": 7, \"null_rate\": 0.0, \"type\": \"string\"}, \"country\": {\"categories\": [\"Canada\", \"Germany\", \"India\", \"UK\", \"USA\"], \"distinct_count\": 5, \"null_rate\": 0.0, \"type\": \"string\"}, \"fraud_history\": {\"categories\": [\"No\", \"Yes\"], \"distinct_count\": 2, \"null_rate\": 0.0, \"type\": \"string\"}, \"merchant_id\": {\"distinct_count\": 200, \"null_rate\": 0.0, \"type\": \"string\"}, \"merchant_name\": {\"distinct_count\": 200, \"null_rate\": 0.0, \"type\": \"string\"}, \"risk_score\": {\"max\": 0.99, \"min\": 0.01, \"null_rate\": 0.0, \"type\": \"double\"}}, \"row_count\": 200}, \"table\": \"dataset_1.merchants\"}, \"src_transactions\": {\"columns\": [{\"name\": \"transaction_id\", \"type\": \"string\"}, {\"name\": \"customer_id\", \"type\": \"string\"}, {\"name\": \"merchant_id\", \"type\": \"string\"}, {\"name\": \"timestamp\", \"type\": \"timestamp\"}, {\"name\": \"amount\", \"type\": \"double\"}, {\"name\": \"currency\", \"type\": \"string\"}, {\"name\": \"payment_method\", \"type\": \"string\"}, {\"name\": \"transaction_type\", \"type\": \"string\"}, {\"name\": \"IP_country\", \"type\": \"string\"}, {\"name\": \"international\", \"type\": \"string\"}, {\"name\": \"failed_login_attempts\", \"type\": \"int\"}, {\"name\": \"average_spending_30d\", \"type\": \"double\"}, {\"name\": \"merchant_risk\", \"type\": \"double\"}, {\"name\": \"fraud_probability\", \"type\": \"double\"}, {\"name\": \"is_fraud\", \"type\": \"int\"}], \"stats\": {\"columns\": {\"IP_country\": {\"categories\": [\"Canada\", \"Germany\", \"India\", \"UK\", \"USA\"], \"distinct_count\": 5, \"null_rate\": 0.0, \"type\": \"string\"}, \"amount\": {\"max\": 99996.03, \"min\": 24.65, \"null_rate\": 0.0, \"type\": \"double\"}, \"average_spending_30d\": {\"max\": 49998.33, \"min\": 503.46, \"null_rate\": 0.0, \"type\": \"double\"}, \"currency\": {\"categories\": [\"INR\"], \"distinct_count\": 1, \"null_rate\": 0.0, \"type\": \"string\"}, \"customer_id\": {\"distinct_count\": 1000, \"null_rate\": 0.0, \"type\": \"string\"}, \"failed_login_attempts\": {\"max\": 5, \"min\": 0, \"null_rate\": 0.0, \"type\": \"int\"}, \"fraud_probability\": {\"max\": 1.0, \"min\": 0.0, \"null_rate\": 0.0, \"type\": \"double\"}, \"international\": {\"categories\": [\"No\", \"Yes\"], \"distinct_count\": 2, \"null_rate\": 0.0, \"type\": \"string\"}, \"is_fraud\": {\"max\": 1, \"min\": 0, \"null_rate\": 0.0, \"type\": \"int\"}, \"merchant_id\": {\"distinct_count\": 200, \"null_rate\": 0.0, \"type\": \"string\"}, \"merchant_risk\": {\"max\": 1.0, \"min\": 0.0, \"null_rate\": 0.0, \"type\": \"double\"}, \"payment_method\": {\"categories\": [\"Credit Card\", \"Debit Card\", \"UPI\", \"Wallet\"], \"distinct_count\": 4, \"null_rate\": 0.0, \"type\": \"string\"}, \"timestamp\": {\"distinct_count\": 9935, \"null_rate\": 0.0, \"type\": \"timestamp\"}, \"transaction_id\": {\"distinct_count\": 10000, \"null_rate\": 0.0, \"type\": \"string\"}, \"transaction_type\": {\"categories\": [\"Purchase\", \"Refund\", \"Transfer\"], \"distinct_count\": 3, \"null_rate\": 0.0, \"type\": \"string\"}}, \"row_count\": 10000}, \"table\": \"dataset_1.transactions\"}}, \"steps\": [{\"business_rule\": \"Pre-aggregate device posture per customer_id so multi-device customers do not fan out transactions\", \"id\": \"agg_device_posture\", \"type\": \"aggregate\"}, {\"business_rule\": \"Filter rows satisfying: transaction_type IN ('Purchase', 'Transfer') AND amount > 0 AND CAST([timestamp] AS DATETIME2) >= CAST('2025-01-01 00:00:00' AS DATETIME2)\", \"id\": \"filter_valid_txns\", \"type\": \"filter\"}, {\"business_rule\": \"Combine filter_valid_txns, src_customers, src_merchants, agg_device_posture via LEFT OUTER JOIN customers, INNER JOIN merchants, LEFT OUTER JOIN agg_device_posture on customer_id;merchant_id;customer_id.\", \"id\": \"join_customer_merchant_device\", \"type\": \"join\"}, {\"business_rule\": \"Normalize NULL loan_status, compute velocity ratio, tenure days, cross-border mismatch, FX-adjusted exposure, and composite risk tier\", \"id\": \"derive_fraud_features\", \"type\": \"derive\"}]}",
+  "json_schema": {
+    "$defs": {
+      "EdgeCaseSpec": {
+        "description": "Validated edge-case specification linked to a pipeline step business rule.",
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "target_step": {
+            "title": "Target Step",
+            "type": "string"
+          },
+          "targeted_rule": {
+            "title": "Targeted Rule",
+            "type": "string"
+          },
+          "source_table": {
+            "title": "Source Table",
+            "type": "string"
+          },
+          "mutations": {
+            "additionalProperties": true,
+            "title": "Mutations",
+            "type": "object"
+          }
+        },
+        "required": [
+          "case_id",
+          "category",
+          "target_step",
+          "targeted_rule",
+          "source_table"
+        ],
+        "title": "EdgeCaseSpec",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "proposals": {
+        "items": {
+          "$ref": "#/$defs/EdgeCaseSpec"
+        },
+        "title": "Proposals",
+        "type": "array"
+      }
+    },
+    "title": "_EdgeCaseProposalList",
+    "type": "object"
+  },
+  "response": "{\"proposals\":[{\"case_id\":\"LLM_A_CASE_INSENSITIVE_COUNTRY\",\"category\":\"string_case_boundary\",\"target_step\":\"derive_fraud_features\",\"targeted_rule\":\"UPPER(IP_country) <> UPPER(customer_country) cross-border check\",\"source_table\":\"src_transactions\",\"mutations\":{\"IP_country\":\"usa\",\"international\":\"No\"}}]}",
+  "created_at": "2026-12-13T16:20:06.385127+00:00",
+  "provenance": {
+    "source": "authored-fixture",
+    "model": "parityforge-deterministic-seed",
+    "recorded_date": "2026-12-13T16:20:06.385127+00:00"
+  }
+}

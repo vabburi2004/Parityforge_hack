@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParityForge Proof Report — pipeline_c_merchant_tier_agg</title>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111827; --border: #1f2937;
+      --text: #e5e7eb; --muted: #9ca3af; --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 32px 24px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #064e3b, #0f172a);
+      border: 1px solid #10b981; border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 24px; }
+    .hero .sub { color: #cbd5e1; font-size: 14px; }
+    .score-box { text-align: right; }
+    .score-val { font-size: 38px; font-weight: 800; color: #34d399; }
+    .score-lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #cbd5e1; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px 24px; margin-bottom: 20px;
+    }
+    h2 { margin: 0 0 14px; font-size: 18px; color: var(--accent); }
+    h3 { margin: 12px 0 8px; font-size: 14px; color: var(--muted); text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; background: #0f172a; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge.pass { background: #065f46; color: #a7f3d0; }
+    .badge.fail { background: #991b1b; color: #fecaca; }
+    .chip { background: #1e293b; color: #93c5fd; padding: 2px 8px; border-radius: 6px; font-size: 11px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    pre {
+      background: #020617; border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+      overflow-x: auto; font-size: 12px; line-height: 1.45; color: #e2e8f0; max-height: 460px;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .meta { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: #cbd5e1; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div>
+        <div class="badge pass">PARITY ACHIEVED</div>
+        <h1>ParityForge Proof Certificate &mdash; <code>pipeline_c_merchant_tier_agg</code></h1>
+        <div class="sub">We don't ask you to trust the migration. We prove it.</div>
+        <div class="meta">
+          <span><strong>Run ID:</strong> <code>demo_clean_c</code></span>
+          <span><strong>Generated:</strong> 2026-12-13T16:36:32.130829+00:00</span>
+          <span><strong>Fix Iterations:</strong> 0 / 5</span>
+          <span><strong>Scale (100k):</strong> DuckDB 1.91s vs PySpark 20.03s</span>
+        </div>
+      </div>
+      <div class="score-box">
+        <div class="score-val">100.00 / 100</div>
+        <div class="score-lbl">Confidence Score</div>
+      </div>
+    </div>
+
+    
+        <section class="card">
+          <h2>1. Lineage &amp; Business Rules</h2>
+          <div class="grid-2">
+            <div><h3>Sources</h3><ul><li><code>src_bank_txns</code> &larr; <strong>dataset_2.transactions</strong> (8 cols)</li><li><code>src_bank_customers</code> &larr; <strong>dataset_2.customers</strong> (1 cols)</li></ul></div>
+            <div><h3>Targets</h3><ul><li><code>agg_merchant_monthly_settlement</code> &larr; <code>agg_category_monthly</code> (12 cols)</li></ul></div>
+          </div>
+          <h3>Transformation Steps</h3>
+          <table>
+            <thead><tr><th>Step ID</th><th>Type</th><th>Inputs</th><th>Business Rule</th></tr></thead>
+            <tbody><tr><td><code>join_customer_master</code></td><td><span class='chip'>join</span></td><td>src_bank_txns, src_bank_customers</td><td>Left join transactions to customers; unmatched customer_id (such as 0) becomes UNREGISTERED</td></tr><tr><td><code>derive_fee_components</code></td><td><span class='chip'>derive</span></td><td>join_customer_master</td><td>Assign tiered interchange_rate by merchant_category and amount, compute rounded platform_fee, and label customer_match_status</td></tr><tr><td><code>agg_category_monthly</code></td><td><span class='chip'>aggregate</span></td><td>derive_fee_components</td><td>Monthly merchant category settlement with T-SQL integer-division trap for legacy fraud_rate_truncated_int_pct, exact decimal fraud_rate_exact_pct, rounded gross_volume/fees, and volume_tier rebate</td></tr></tbody>
+          </table>
+        </section>
+        
+
+    <section class="card">
+      <h2>2. Per-Target Parity Diffs</h2>
+      <table>
+        <thead>
+          <tr><th>Tier</th><th>Target</th><th>Legacy Rows</th><th>PySpark Rows</th><th>Missing</th><th>Extra</th><th>Col Mismatches</th><th>Status</th></tr>
+        </thead>
+        <tbody><tr><td>edge_cases</td><td><code>agg_merchant_monthly_settlement</code></td><td class='num'>65</td><td class='num'>65</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td><span class="badge pass">PASS</span></td></tr><tr><td>baseline</td><td><code>agg_merchant_monthly_settlement</code></td><td class='num'>69</td><td class='num'>69</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td><span class="badge pass">PASS</span></td></tr><tr><td>scale</td><td><code>agg_merchant_monthly_settlement</code></td><td class='num'>69</td><td class='num'>69</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td><span class="badge pass">PASS</span></td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>3. Edge-Case Coverage Matrix</h2>
+      <table>
+        <thead><tr><th>Case ID</th><th>Category</th><th>Targeted Rule</th><th>Status</th><th>Details</th></tr></thead>
+        <tbody><tr><td><code>C_NULL_AND_UNREGISTERED_JOIN</code></td><td>nulls_left_join</td><td>LEFT JOIN keeps customer_id=0 and NULL customer_id as UNREGISTERED</td><td><span class="badge pass">PASS</span></td><td>Exact parity</td></tr><tr><td><code>C_INT_DIVISION_TRAP</code></td><td>integer_division</td><td>T-SQL integer division (SUM(is_fraud)*100)//COUNT(*) truncates 33.33-&gt;33</td><td><span class="badge pass">PASS</span></td><td>Exact parity</td></tr><tr><td><code>C_CATEGORY_AND_VOLUME_TIERS</code></td><td>thresholds_and_rounding</td><td>electronics&gt;=500.0 rate, ROUND(...,2) on .5 boundaries, GOLD&gt;=1M / PLATINUM&gt;=5M tiers</td><td><span class="badge pass">PASS</span></td><td>Exact parity</td></tr><tr><td><code>C_ZERO_FRAUD_AND_NEGATIVE</code></td><td>empty_and_negatives</td><td>0 fraud group + negative amount handling</td><td><span class="badge pass">PASS</span></td><td>Exact parity</td></tr><tr><td><code>LLM_C_ELECTRONICS_THRESHOLD</code></td><td>boundary_threshold</td><td>electronics with amount &gt;= 500.0 uses 0.0225 interchange rate</td><td><span class="badge pass">PASS</span></td><td>Exact parity</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>4. Side-by-Side Code Proof</h2>
+      <div class="grid-2">
+        <div>
+          <h3>Legacy Baseline SQL (DuckDB)</h3>
+          <pre><code>-- Target: agg_merchant_monthly_settlement
+WITH join_customer_master AS (
+SELECT t.transaction_id, t.customer_id, c.customer_id AS matched_customer_id, t.amount, t.merchant_category, t.is_fraud, t.&quot;year&quot;, t.&quot;month&quot; FROM dataset_2.transactions AS t LEFT JOIN dataset_2.customers AS c ON t.customer_id = c.customer_id
+), derive_fee_components AS (
+SELECT &quot;year&quot;, &quot;month&quot;, merchant_category, CASE WHEN matched_customer_id IS NULL THEN &#x27;UNREGISTERED&#x27; ELSE &#x27;REGISTERED&#x27; END AS customer_match_status, amount, is_fraud, CASE WHEN merchant_category = &#x27;electronics&#x27; AND amount &gt;= 500.0 THEN 0.0225 WHEN merchant_category = &#x27;travel&#x27; THEN 0.0250 WHEN merchant_category IN (&#x27;fashion&#x27;, &#x27;gaming&#x27;) THEN 0.0175 ELSE 0.0150 END AS interchange_rate, ROUND(amount * CASE WHEN merchant_category = &#x27;electronics&#x27; AND amount &gt;= 500.0 THEN 0.0225 WHEN merchant_category = &#x27;travel&#x27; THEN 0.0250 WHEN merchant_category IN (&#x27;fashion&#x27;, &#x27;gaming&#x27;) THEN 0.0175 ELSE 0.0150 END, 2) AS platform_fee FROM join_customer_master
+), agg_category_monthly AS (
+SELECT &quot;year&quot;, &quot;month&quot;, merchant_category, customer_match_status, COUNT(*) AS txn_count, SUM(CAST(is_fraud AS BIGINT)) AS fraud_count, (SUM(CAST(is_fraud AS BIGINT)) * 100) /* INTENTIONAL T-SQL INTEGER-DIVISION TRAP: */ /* In T-SQL, BIGINT / BIGINT truncates toward zero! */ // NULLIF(COUNT(*), 0) AS fraud_rate_truncated_int_pct, ROUND(CAST(SUM(CAST(is_fraud AS BIGINT)) AS DECIMAL(18, 6)) * 100.0 / NULLIF(COUNT(*), 0), 4) AS fraud_rate_exact_pct, ROUND(SUM(amount), 2) AS gross_volume, ROUND(SUM(platform_fee), 2) AS total_platform_fees, CASE WHEN SUM(amount) &gt;= 5000000.0 THEN &#x27;PLATINUM&#x27; WHEN SUM(amount) &gt;= 1000000.0 THEN &#x27;GOLD&#x27; ELSE &#x27;SILVER&#x27; END AS volume_tier, ROUND(SUM(platform_fee) * CASE WHEN SUM(amount) &gt;= 5000000.0 THEN 0.15 WHEN SUM(amount) &gt;= 1000000.0 THEN 0.08 ELSE 0.0 END, 2) AS tier_rebate_amt FROM derive_fee_components GROUP BY &quot;year&quot;, &quot;month&quot;, merchant_category, customer_match_status
+)
+SELECT * FROM agg_category_monthly;</code></pre>
+        </div>
+        <div>
+          <h3>Migrated PySpark (DataFrame API)</h3>
+          <pre><code>&quot;&quot;&quot;Auto-generated PySpark migration for pipeline_c_merchant_tier_agg (ParityForge).&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from pyspark.sql import DataFrame, SparkSession, Window
+from pyspark.sql import functions as F
+from pyspark.sql.types import DoubleType
+
+
+def _pf_round(val: float | None, scale: int = 0) -&gt; float | None:
+    &quot;&quot;&quot;IEEE-754 exact rounding matching legacy C/DuckDB double ROUND semantics.&quot;&quot;&quot;
+    if val is None:
+        return None
+    return float(round(float(val), int(scale)))
+
+
+def create_spark_session(app_name: str = &#x27;pipeline_c_merchant_tier_agg&#x27;) -&gt; SparkSession:
+    &quot;&quot;&quot;Create a local-mode SparkSession for deterministic execution.&quot;&quot;&quot;
+    spark = SparkSession.builder.appName(app_name).master(&quot;local[*]&quot;).getOrCreate()
+    spark.udf.register(&quot;pf_round&quot;, _pf_round, DoubleType())
+    return spark
+
+
+def step_join_customer_master(src_bank_txns: DataFrame, src_bank_customers: DataFrame) -&gt; DataFrame:
+    &quot;&quot;&quot;Left join transactions to customers; unmatched customer_id (such as 0) becomes UNREGISTERED&quot;&quot;&quot;
+    df = src_bank_txns.alias(&#x27;t&#x27;)
+    df = df.join(src_bank_customers.alias(&#x27;c&#x27;), on=F.expr(&#x27;t.customer_id = c.customer_id&#x27;), how=&#x27;left&#x27;)
+    df = df.select(
+        F.expr(&#x27;t.transaction_id&#x27;),
+        F.expr(&#x27;t.customer_id&#x27;),
+        F.expr(&#x27;c.customer_id&#x27;).alias(&#x27;matched_customer_id&#x27;),
+        F.expr(&#x27;t.amount&#x27;),
+        F.expr(&#x27;t.merchant_category&#x27;),
+        F.expr(&#x27;t.is_fraud&#x27;),
+        F.expr(&#x27;t.`year`&#x27;),
+        F.expr(&#x27;t.`month`&#x27;)
+    )
+    return df
+
+
+def step_derive_fee_components(join_customer_master: DataFrame) -&gt; DataFrame:
+    &quot;&quot;&quot;Assign tiered interchange_rate by merchant_category and amount, compute rounded platform_fee, and label customer_match_status&quot;&quot;&quot;
+    df = join_customer_master
+    df = df.select(
+        F.col(&#x27;year&#x27;),
+        F.col(&#x27;month&#x27;),
+        F.col(&#x27;merchant_category&#x27;),
+        F.expr(&quot;CASE WHEN matched_customer_id IS NULL THEN &#x27;UNREGISTERED&#x27; ELSE &#x27;REGISTERED&#x27; END&quot;).alias(&#x27;customer_match_status&#x27;),
+        F.col(&#x27;amount&#x27;),
+        F.col(&#x27;is_fraud&#x27;),
+        F.expr(&quot;CASE WHEN merchant_category = &#x27;electronics&#x27; AND amount &gt;= 500.0 THEN 0.0225 WHEN merchant_category = &#x27;travel&#x27; THEN 0.0250 WHEN merchant_category IN (&#x27;fashion&#x27;, &#x27;gaming&#x27;) THEN 0.0175 ELSE 0.0150 END&quot;).alias(&#x27;interchange_rate&#x27;),
+        F.expr(&quot;PF_ROUND(amount * CASE WHEN merchant_category = &#x27;electronics&#x27; AND amount &gt;= 500.0 THEN 0.0225 WHEN merchant_category = &#x27;travel&#x27; THEN 0.0250 WHEN merchant_category IN (&#x27;fashion&#x27;, &#x27;gaming&#x27;) THEN 0.0175 ELSE 0.0150 END, 2)&quot;).alias(&#x27;platform_fee&#x27;)
+    )
+    return df
+
+
+def step_agg_category_monthly(derive_fee_components: DataFrame) -&gt; DataFrame:
+    &quot;&quot;&quot;Monthly merchant category settlement with T-SQL integer-division trap for legacy fraud_rate_truncated_int_pct, exact decimal fraud_rate_exact_pct, rounded gross_volume/fees, and volume_tier rebate&quot;&quot;&quot;
+    df = derive_fee_components
+    df = df.groupBy(&#x27;year&#x27;, &#x27;month&#x27;, &#x27;merchant_category&#x27;, &#x27;customer_match_status&#x27;).agg(
+        F.expr(&#x27;COUNT(*)&#x27;).alias(&#x27;txn_count&#x27;),
+        F.expr(&#x27;SUM(CAST(is_fraud AS BIGINT))&#x27;).alias(&#x27;fraud_count&#x27;),
+        F.expr(&#x27;(SUM(CAST(is_fraud AS BIGINT)) * 100) /* INTENTIONAL T-SQL INTEGER-DIVISION TRAP: */ /* In T-SQL, BIGINT / BIGINT truncates toward zero! */ DIV NULLIF(COUNT(*), 0)&#x27;).alias(&#x27;fraud_rate_truncated_int_pct&#x27;),
+        F.expr(&#x27;PF_ROUND(CAST(SUM(CAST(is_fraud AS BIGINT)) AS DECIMAL(18, 6)) * 100.0 / NULLIF(COUNT(*), 0), 4)&#x27;).alias(&#x27;fraud_rate_exact_pct&#x27;),
+        F.expr(&#x27;PF_ROUND(SUM(amount), 2)&#x27;).alias(&#x27;gross_volume&#x27;),
+        F.expr(&#x27;PF_ROUND(SUM(platform_fee), 2)&#x27;).alias(&#x27;total_platform_fees&#x27;),
+        F.expr(&quot;CASE WHEN SUM(amount) &gt;= 5000000.0 THEN &#x27;PLATINUM&#x27; WHEN SUM(amount) &gt;= 1000000.0 THEN &#x27;GOLD&#x27; ELSE &#x27;SILVER&#x27; END&quot;).alias(&#x27;volume_tier&#x27;),
+        F.expr(&#x27;PF_ROUND(SUM(platform_fee) * CASE WHEN SUM(amount) &gt;= 5000000.0 THEN 0.15 WHEN SUM(amount) &gt;= 1000000.0 THEN 0.08 ELSE 0.0 END, 2)&#x27;).alias(&#x27;tier_rebate_amt&#x27;)
+    )
+    return df
+
+
+def run_pipeline(spark: SparkSession, sources: dict[str, DataFrame]) -&gt; dict[str, DataFrame]:
+    &quot;&quot;&quot;Execute all pipeline steps in topological order and return target DataFrames.&quot;&quot;&quot;
+    src_bank_txns = sources[&#x27;src_bank_txns&#x27;]
+    src_bank_customers = sources[&#x27;src_bank_customers&#x27;]
+    join_customer_master = step_join_customer_master(src_bank_txns, src_bank_customers)
+    derive_fee_components = step_derive_fee_components(join_customer_master)
+    agg_category_monthly = step_agg_category_monthly(derive_fee_components)
+    return {&#x27;agg_merchant_monthly_settlement&#x27;: agg_category_monthly}
+</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>5. Governance &amp; Compliance Attestation</h2>
+      <ul>
+        <li>Data Classification: <strong>100% synthetic / non-PII datasets</strong> (verified via <code>docs/dataset_audit.md</code>).</li>
+        <li>Model Boundary: Raw dataset rows are never transmitted to LLMs; prompts contain schemas, business rules, and aggregate stats only at <code>temperature=0</code>.</li>
+        <li>Reproducibility: Deterministic seed &amp; SHA-256 prompt-hashed cache under <code>cache/</code>.</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>

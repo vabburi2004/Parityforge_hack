@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/13/2026 10:15:00 AM"
+  DTS:CreatorName="ParityForgeLegacyGen"
+  DTS:DTSID="{B2000001-0001-4000-8000-000000000001}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:ObjectName="pipeline_b_account_risk_scd2"
+  DTS:PackageType="5"
+  DTS:VersionBuild="1">
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[OLEDB_AML_DW]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{B2000002-0001-4000-8000-000000000002}"
+      DTS:ObjectName="OLEDB_AML_DW">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectionString="Data Source=LEGACY-SQL01;Initial Catalog=dataset_3;Provider=SQLNCLI11.1;Integrated Security=SSPI;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\DFT_Account_Risk_SCD2"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:Description="Data Flow Task: Slowly Changing Dimension Type 2 for AML Account Risk History"
+      DTS:DTSID="{B2000003-0001-4000-8000-000000000003}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:ObjectName="DFT_Account_Risk_SCD2">
+      <DTS:ObjectData>
+        <pipeline version="1">
+          <components>
+            <component id="1" name="src_financial_txns" componentClassID="Microsoft.OLEDBSource" description="OLE DB Source">
+              <properties>
+                <property name="OpenRowset">[dataset_3].[Financial_Transactions]</property>
+                <property name="AccessMode">0</property>
+              </properties>
+              <connections>
+                <connection name="OleDbConnection" connectionManagerID="Package.ConnectionManagers[OLEDB_AML_DW]" />
+              </connections>
+              <outputs>
+                <output id="101" name="OLE DB Source Output">
+                  <outputColumns>
+                    <outputColumn name="Transaction_ID" dataType="wstr" length="20" />
+                    <outputColumn name="Sender_Account_ID" dataType="wstr" length="20" />
+                    <outputColumn name="Transaction_Timestamp" dataType="dbTimeStamp" />
+                    <outputColumn name="Transaction_Amount" dataType="r8" />
+                    <outputColumn name="Currency" dataType="wstr" length="10" />
+                    <outputColumn name="Sender_Account_Risk_Score" dataType="r8" />
+                    <outputColumn name="IP_Risk_Score" dataType="r8" />
+                    <outputColumn name="Cross_Region_Flag" dataType="i4" />
+                    <outputColumn name="Rapid_Transfer_Flag" dataType="i4" />
+                    <outputColumn name="Balance_After" dataType="r8" />
+                  </outputColumns>
+                </output>
+              </outputs>
+            </component>
+
+            <component id="2" name="derive_risk_state" componentClassID="Microsoft.DerivedColumn" description="Derived Column">
+              <properties>
+                <property name="BusinessRule">Classify sender account risk_band, balance_tier, and AML monitoring_flag per transfer event</property>
+              </properties>
+              <inputs>
+                <input id="202" name="Derived Column Input" />
+              </inputs>
+              <outputs>
+                <output id="102" name="Derived Column Output">
+                  <outputColumns>
+                    <outputColumn name="account_id" dataType="wstr" length="20">
+                      <properties>
+                        <property name="FriendlyExpression">Sender_Account_ID</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn name="event_ts" dataType="dbTimeStamp">
+                      <properties>
+                        <property name="FriendlyExpression">(DT_DBTIMESTAMP)Transaction_Timestamp</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn name="risk_band" dataType="wstr" length="15">
+                      <properties>
+                        <property name="FriendlyExpression">Sender_Account_Risk_Score &gt;= 50.0 || IP_Risk_Score &gt;= 70.0 ? "HIGH" : (Sender_Account_Risk_Score &gt;= 25.0 ? "MEDIUM" : "LOW")</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn name="balance_tier" dataType="wstr" length="15">
+                      <properties>
+                        <property name="FriendlyExpression">Balance_After &gt;= 100000.0 ? "WHALE" : (Balance_After &gt;= 10000.0 ? "CORE" : "LOW_BAL")</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn name="monitoring_flag" dataType="wstr" length="20">
+                      <properties>
+                        <property name="FriendlyExpression">Cross_Region_Flag == 1 &amp;&amp; Rapid_Transfer_Flag == 1 ? "ENHANCED_AML" : "STANDARD"</property>
+                      </properties>
+                    </outputColumn>
+                  </outputColumns>
+                </output>
+              </outputs>
+            </component>
+
+            <component id="3" name="filter_state_changes" componentClassID="Microsoft.ConditionalSplit" description="Conditional Split">
+              <properties>
+                <property name="BusinessRule">Collapse consecutive unchanged (risk_band, balance_tier, monitoring_flag) states ordered by (event_ts, Transaction_ID)</property>
+                <property name="DefaultOutputName">Unchanged_State_Discarded</property>
+              </properties>
+              <inputs>
+                <input id="203" name="Conditional Split Input" />
+              </inputs>
+              <outputs>
+                <output id="103" name="Changed_Or_Initial_State">
+                  <properties>
+                    <property name="FriendlyExpression">ISNULL(prev_risk_band) || risk_band != prev_risk_band || balance_tier != prev_balance_tier || monitoring_flag != prev_monitoring_flag</property>
+                  </properties>
+                </output>
+                <output id="1032" name="Unchanged_State_Discarded" isDefaultOut="true" />
+              </outputs>
+            </component>
+
+            <component id="4" name="build_scd2_history" componentClassID="Microsoft.SCD" description="Slowly Changing Dimension">
+              <properties>
+                <property name="BusinessKeys">account_id</property>
+                <property name="HistoricalAttributes">risk_band,balance_tier,monitoring_flag</property>
+                <property name="StartDateColumn">effective_from</property>
+                <property name="EndDateColumn">effective_to</property>
+                <property name="CurrentFlagColumn">is_current</property>
+                <property name="SentinelEndDate">9999-12-31 23:59:59</property>
+                <property name="BusinessRule">Compute SCD Type 2 effective_from, effective_to (next event minus 1s or 9999-12-31 23:59:59), and is_current flag</property>
+              </properties>
+              <inputs>
+                <input id="204" name="SCD Input" />
+              </inputs>
+              <outputs>
+                <output id="104" name="Historical Attribute Inserts Output">
+                  <outputColumns>
+                    <outputColumn name="account_id" dataType="wstr" length="20" />
+                    <outputColumn name="version_seq" dataType="i4" />
+                    <outputColumn name="risk_band" dataType="wstr" length="15" />
+                    <outputColumn name="balance_tier" dataType="wstr" length="15" />
+                    <outputColumn name="monitoring_flag" dataType="wstr" length="20" />
+                    <outputColumn name="last_txn_id" dataType="wstr" length="20" />
+                    <outputColumn name="effective_from" dataType="dbTimeStamp" />
+                    <outputColumn name="effective_to" dataType="dbTimeStamp" />
+                    <outputColumn name="is_current" dataType="i4" />
+                  </outputColumns>
+                </output>
+              </outputs>
+            </component>
+
+            <component id="5" name="dim_account_risk_scd2" componentClassID="Microsoft.OLEDBDestination" description="OLE DB Destination">
+              <properties>
+                <property name="OpenRowset">[dbo].[dim_account_risk_scd2]</property>
+                <property name="AccessMode">3</property>
+              </properties>
+              <connections>
+                <connection name="OleDbConnection" connectionManagerID="Package.ConnectionManagers[OLEDB_AML_DW]" />
+              </connections>
+              <inputs>
+                <input id="205" name="OLE DB Destination Input">
+                  <inputColumns>
+                    <inputColumn name="account_id" />
+                    <inputColumn name="version_seq" />
+                    <inputColumn name="risk_band" />
+                    <inputColumn name="balance_tier" />
+                    <inputColumn name="monitoring_flag" />
+                    <inputColumn name="last_txn_id" />
+                    <inputColumn name="effective_from" />
+                    <inputColumn name="effective_to" />
+                    <inputColumn name="is_current" />
+                  </inputColumns>
+                </input>
+              </inputs>
+            </component>
+          </components>
+
+          <paths>
+            <path id="301" name="Src_To_Derive" startId="101" endId="202" />
+            <path id="302" name="Derive_To_ChangeFilter" startId="102" endId="203" />
+            <path id="303" name="Changes_To_SCD2" startId="103" endId="204" />
+            <path id="304" name="SCD2_To_Dest" startId="104" endId="205" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+</DTS:Executable>

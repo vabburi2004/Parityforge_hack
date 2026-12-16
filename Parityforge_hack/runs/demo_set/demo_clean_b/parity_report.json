@@ -1,0 +1,90 @@
+{
+  "run_id": "demo_clean_b",
+  "pipeline_id": "pipeline_b_account_risk_scd2",
+  "generated_at": "2026-12-13T16:35:17.747748Z",
+  "diffs_by_tier": {
+    "edge_cases": [
+      {
+        "target": "dim_account_risk_scd2",
+        "row_count_legacy": 52,
+        "row_count_new": 52,
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "column_mismatches": [],
+        "passed": true
+      }
+    ],
+    "baseline": [
+      {
+        "target": "dim_account_risk_scd2",
+        "row_count_legacy": 7872,
+        "row_count_new": 7872,
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "column_mismatches": [],
+        "passed": true
+      }
+    ],
+    "scale": [
+      {
+        "target": "dim_account_risk_scd2",
+        "row_count_legacy": 48160,
+        "row_count_new": 48160,
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "column_mismatches": [],
+        "passed": true
+      }
+    ]
+  },
+  "iterations_used": 0,
+  "max_iterations": 5,
+  "edge_case_coverage": [
+    {
+      "case_id": "B_SCD2_NEW_KEY",
+      "category": "scd2_new",
+      "targeted_rule": "Single event creates version 1 with sentinel 9999-12-31 23:59:59 and is_current=1",
+      "passed": true,
+      "details": "Exact parity"
+    },
+    {
+      "case_id": "B_SCD2_UNCHANGED_COLLAPSE",
+      "category": "scd2_unchanged",
+      "targeted_rule": "Consecutive identical states collapse via LAG change detection",
+      "passed": true,
+      "details": "Exact parity"
+    },
+    {
+      "case_id": "B_SCD2_REVERTED_STATE",
+      "category": "scd2_reinsert",
+      "targeted_rule": "LOW->HIGH->LOW produces 3 distinct SCD2 versions",
+      "passed": true,
+      "details": "Exact parity"
+    },
+    {
+      "case_id": "B_TIMESTAMP_TIE_AND_THRESHOLDS",
+      "category": "thresholds_and_ties",
+      "targeted_rule": "Tie-break by Transaction_ID + exact >=25.0 / >=70.0 / >=100000.0 boundaries",
+      "passed": true,
+      "details": "Exact parity"
+    },
+    {
+      "case_id": "B_NULL_MEASURES",
+      "category": "nulls",
+      "targeted_rule": "NULL risk/balance measures resolve cleanly to ELSE branches",
+      "passed": true,
+      "details": "Exact parity"
+    },
+    {
+      "case_id": "LLM_B_EXACT_BALANCE_THRESHOLD",
+      "category": "boundary_threshold",
+      "targeted_rule": "Balance_After >= 100000.0 assigns WHALE tier",
+      "passed": true,
+      "details": "Exact parity"
+    }
+  ],
+  "scale_runtime_legacy_s": 2.1122,
+  "scale_runtime_new_s": 18.8995,
+  "confidence_score": 100.0,
+  "passed": true
+}

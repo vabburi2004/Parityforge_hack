@@ -1,0 +1,83 @@
+{
+  "run_id": "demo_clean_a",
+  "pipeline_id": "pipeline_a_fraud_enrichment",
+  "generated_at": "2026-12-13T16:34:13.705404Z",
+  "diffs_by_tier": {
+    "edge_cases": [
+      {
+        "target": "fact_enriched_transactions",
+        "row_count_legacy": 27,
+        "row_count_new": 27,
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "column_mismatches": [],
+        "passed": true
+      }
+    ],
+    "baseline": [
+      {
+        "target": "fact_enriched_transactions",
+        "row_count_legacy": 6669,
+        "row_count_new": 6669,
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "column_mismatches": [],
+        "passed": true
+      }
+    ],
+    "scale": [
+      {
+        "target": "fact_enriched_transactions",
+        "row_count_legacy": 66690,
+        "row_count_new": 66690,
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "column_mismatches": [],
+        "passed": true
+      }
+    ]
+  },
+  "iterations_used": 0,
+  "max_iterations": 5,
+  "edge_case_coverage": [
+    {
+      "case_id": "A_NULL_JOIN_AND_ZERO_DENOM",
+      "category": "nulls_and_zero_div",
+      "targeted_rule": "NULL customer_id LEFT JOIN + NULLIF(average_spending_30d, 0.0)",
+      "passed": true,
+      "details": "Exact parity"
+    },
+    {
+      "case_id": "A_DUPLICATE_DEVICES_NO_FANOUT",
+      "category": "duplicate_keys",
+      "targeted_rule": "Pre-aggregate devices per customer_id without fan-out",
+      "passed": true,
+      "details": "Exact parity"
+    },
+    {
+      "case_id": "A_FILTER_BOUNDARIES_NEG_AND_DATE",
+      "category": "thresholds_negatives_dates",
+      "targeted_rule": "transaction_type IN ('Purchase','Transfer'), amount > 0, timestamp >= 2025-01-01",
+      "passed": true,
+      "details": "Exact parity"
+    },
+    {
+      "case_id": "A_HALF_ROUNDING_AND_RISK_TIER",
+      "category": "rounding_and_thresholds",
+      "targeted_rule": "ROUND(..., 2) half-rounding + fraud_probability/merchant_risk thresholds",
+      "passed": true,
+      "details": "Exact parity"
+    },
+    {
+      "case_id": "LLM_A_CASE_INSENSITIVE_COUNTRY",
+      "category": "string_case_boundary",
+      "targeted_rule": "UPPER(IP_country) <> UPPER(customer_country) cross-border check",
+      "passed": true,
+      "details": "Exact parity"
+    }
+  ],
+  "scale_runtime_legacy_s": 2.3298,
+  "scale_runtime_new_s": 25.5859,
+  "confidence_score": 100.0,
+  "passed": true
+}

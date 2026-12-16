@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ParityForge — Pitch Deck</title>
+  <style>
+    @page { size: 13.333in 7.5in; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: #0b1120; color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .slide {
+      display: none; width: 100vw; height: 100vh; padding: 48px 72px; position: relative;
+      background: #0b1120; flex-direction: column; justify-content: flex-start;
+    }
+    .slide.active { display: flex; }
+    .topbar { position: absolute; top: 0; left: 0; right: 0; height: 8px; background: linear-gradient(90deg, #10b981, #38bdf8); }
+    .kicker { color: #10b981; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; margin-bottom: 14px; }
+    h1 { font-size: 40px; margin: 0 0 28px; line-height: 1.15; }
+    .card {
+      background: #111827; border: 1.5px solid #1f2937; border-radius: 16px;
+      padding: 36px 42px; flex: 1; display: flex; align-items: center;
+    }
+    ul { margin: 0; padding-left: 24px; font-size: 24px; line-height: 1.6; color: #e2e8f0; }
+    li { margin-bottom: 20px; }
+    .notes { margin-top: 14px; padding: 12px 16px; background: #0f172a; border-left: 3px solid #38bdf8; font-size: 14px; color: #cbd5e1; }
+    .footer { margin-top: 18px; color: #64748b; font-size: 13px; }
+    .hud {
+      position: fixed; bottom: 16px; right: 24px; font-size: 12px; color: #94a3b8;
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 999px; padding: 6px 14px;
+    }
+    @media print {
+      .slide { display: flex !important; width: 13.333in; height: 7.5in; page-break-after: always; }
+      .hud { display: none; }
+    }
+  </style>
+</head>
+<body>
+  
+            <section class="slide active" data-idx="1">
+              <div class="topbar"></div>
+              <div class="kicker">PARITYFORGE &nbsp;|&nbsp; SLIDE 1 OF 8</div>
+              <h1>The Migration Trust Crisis</h1>
+              <div class="card"><ul><li>Legacy SSIS (`.dtsx`) and T-SQL pipelines power core banking, telecom, and manufacturing workflows with undocumented business rules.</li><li>Rewriting to PySpark is easy to start and painful to sign off: manual reconciliation stalls cutovers for months.</li><li>Core thesis: *&quot;We don&#x27;t ask you to trust the migration. We prove it.&quot;*</li></ul></div>
+              <div class="notes" hidden><strong>Speaker Notes:</strong> Open with the universal enterprise pain—a bank, a telecom, and a manufacturer all stuck on 15-year-old ETL that nobody dares turn off because nobody can prove the PySpark replacement produces identical rows.</div>
+              <div class="footer">ParityForge &mdash; "We don't ask you to trust the migration. We prove it."</div>
+            </section>
+            
+            <section class="slide " data-idx="2">
+              <div class="topbar"></div>
+              <div class="kicker">PARITYFORGE &nbsp;|&nbsp; SLIDE 2 OF 8</div>
+              <h1>Why Existing Converters Fall Short</h1>
+              <div class="card"><ul><li>Syntax-only transpilers miss semantic traps: T-SQL `INT / INT` truncation, `ISNULL` vs `COALESCE`, `DATEDIFF` arg order, and IEEE-754 `ROUND` drift.</li><li>One wrong join type (`INNER` vs `LEFT`) or SCD Type 2 boundary (`-1s`) silently corrupts downstream regulatory and billing tables.</li><li>No automated proof loop exists: engineers write ad-hoc row-count checks that miss value-level drift.</li></ul></div>
+              <div class="notes" hidden><strong>Speaker Notes:</strong> Emphasize that syntactic conversion is only 30% of the work; the remaining 70% is semantic edge-case QA—which existing LLM wrappers and regex converters completely ignore.</div>
+              <div class="footer">ParityForge &mdash; "We don't ask you to trust the migration. We prove it."</div>
+            </section>
+            
+            <section class="slide " data-idx="3">
+              <div class="topbar"></div>
+              <div class="kicker">PARITYFORGE &nbsp;|&nbsp; SLIDE 3 OF 8</div>
+              <h1>Introducing ParityForge</h1>
+              <div class="card"><ul><li>Deterministic-first compiler (`lxml` + `sqlglot`) converts SSIS XML and T-SQL to clean, step-by-step PySpark DataFrame code and a DuckDB baseline.</li><li>3-tier automated proof harness validates `baseline`, rule-derived `edge_cases`, and `100k`-row `scale` outputs with null-safe, order-insensitive diffs.</li><li>Autonomous Fixer loop patches PySpark bugs from diff evidence (max 5 iterations) and scores parity `0–100`.</li></ul></div>
+              <div class="notes" hidden><strong>Speaker Notes:</strong> Highlight our differentiation: LLMs are scoped strictly to semantic gaps and minimal patches at `temperature=0`, while ASTs and dual-engine execution do the heavy lifting.</div>
+              <div class="footer">ParityForge &mdash; "We don't ask you to trust the migration. We prove it."</div>
+            </section>
+            
+            <section class="slide " data-idx="4">
+              <div class="topbar"></div>
+              <div class="kicker">PARITYFORGE &nbsp;|&nbsp; SLIDE 4 OF 8</div>
+              <h1>System Architecture</h1>
+              <div class="card"><ul><li>Parser &amp; Builder (`core/`): `package.dtsx` + `queries.sql` -&gt; validated `LineageGraph` + Mermaid -&gt; `MigrationResult` (`pyspark_code` + immutable `legacy_sql_by_target`).</li><li>Tester &amp; Differ (`verify/`): Parquet 3-tier generator -&gt; isolated PySpark subprocess vs DuckDB baseline -&gt; `DiffResult` (`missing_rows`, `extra_rows`, column examples).</li><li>Fixer &amp; Governance (`verify/fixer.py`, `core/llm.py`): Streams `AgentEvent`s to `runs/&lt;run_id&gt;/events.jsonl`; `Live`, `Ollama`, and offline SHA-256 `Replay` modes; zero raw rows sent to models.</li></ul></div>
+              <div class="notes" hidden><strong>Speaker Notes:</strong> Walk left-to-right across the architecture: Understand -&gt; Build -&gt; Verify -&gt; Repair -&gt; Certify, noting that the legacy baseline is strictly immutable.</div>
+              <div class="footer">ParityForge &mdash; "We don't ask you to trust the migration. We prove it."</div>
+            </section>
+            
+            <section class="slide " data-idx="5">
+              <div class="topbar"></div>
+              <div class="kicker">PARITYFORGE &nbsp;|&nbsp; SLIDE 5 OF 8</div>
+              <h1>Live Demo — Seeded-Flaw Auto-Repair</h1>
+              <div class="card"><ul><li>Stage 1 (Understand): Inspect Pipeline B (`pipeline_b_account_risk_scd2`) lineage DAG and 5 timestamp-collision edge cases in `dataset-3`.</li><li>Stage 2 (Agents at Work): Seeded SCD2 `effective_to` off-by-one bug triggers `6,115` mismatches -&gt; Fixer Iteration 1 patches `TIMESTAMPADD(SECOND, -1, ...)` -&gt; `0` mismatches.</li><li>Stage 3 (Proof): Side-by-side DuckDB SQL vs PySpark, edge-case coverage heatmap, `98.00 / 100` score, and 1-click HTML certificate export.</li></ul></div>
+              <div class="notes" hidden><strong>Speaker Notes:</strong> Run Demo Mode (~65s) on `demo_flaw_b`. Point directly to the `AgentEvent` Fixer card and the 1-click HTML export button.</div>
+              <div class="footer">ParityForge &mdash; "We don't ask you to trust the migration. We prove it."</div>
+            </section>
+            
+            <section class="slide " data-idx="6">
+              <div class="topbar"></div>
+              <div class="kicker">PARITYFORGE &nbsp;|&nbsp; SLIDE 6 OF 8</div>
+              <h1>Real Verified Results</h1>
+              <div class="card"><ul><li>3 pipelines migrated end-to-end: Multi-table join + NULLs (A), AML SCD Type 2 (B), and Tiered aggregation + integer-division trap (C).</li><li>100.00 / 100 confidence on all 3 clean runs (`0` fix iterations, `0` mismatches across `185,757` total verified output rows across the 4 curated runs including `100k` scale).</li><li>98.00 / 100 on seeded-flaw auto-repair (`demo_flaw_b`: `6,115` mismatches repaired in `1` iteration; scale runtime DuckDB `1.96s` vs PySpark `18.40s`); 28/28 `pytest` tests passing.</li></ul></div>
+              <div class="notes" hidden><strong>Speaker Notes:</strong> Remind judges every single number on this slide comes from actual executed runs logged in `docs/results.md` and `runs/`.</div>
+              <div class="footer">ParityForge &mdash; "We don't ask you to trust the migration. We prove it."</div>
+            </section>
+            
+            <section class="slide " data-idx="7">
+              <div class="topbar"></div>
+              <div class="kicker">PARITYFORGE &nbsp;|&nbsp; SLIDE 7 OF 8</div>
+              <h1>Business Impact for Techwave Services</h1>
+              <div class="card"><ul><li>Migration Delivery: Cuts manual reconciliation cycles and de-risks fixed-bid legacy modernization (editable estimate: ~24 engineer-hours saved per pipeline).</li><li>Pre-Sales Differentiation: Run a prospect&#x27;s `.dtsx` + T-SQL sample in a 15-minute workshop and hand them an HTML Parity Certificate instead of a slide promise.</li><li>Audit &amp; Compliance: Every cutover ships with deterministic `events.jsonl` logs, edge-case coverage matrices, and zero raw-data LLM exposure.</li></ul></div>
+              <div class="notes" hidden><strong>Speaker Notes:</strong> Connect directly to Techwave&#x27;s SI &amp; data modernization practice—how ParityForge turns migration QA into a repeatable, branded accelerator.</div>
+              <div class="footer">ParityForge &mdash; "We don't ask you to trust the migration. We prove it."</div>
+            </section>
+            
+            <section class="slide " data-idx="8">
+              <div class="topbar"></div>
+              <div class="kicker">PARITYFORGE &nbsp;|&nbsp; SLIDE 8 OF 8</div>
+              <h1>Roadmap to Production</h1>
+              <div class="card"><ul><li>Phase 1 (Current): Local SSIS XML + T-SQL -&gt; PySpark DataFrame + DuckDB baseline, 3-tier Parquet proof, Fixer loop, Streamlit UI + HTML export.</li><li>Phase 2: Live SQL Server / SSIS catalog connector, multi-file Data Flow + Control Flow (`ForEach`, `Execute SQL`) orchestration, and Unity Catalog / Delta Lake targets.</li><li>Phase 3: Enterprise CI/CD GitHub Actions gate (`parityforge verify --min-score 95`) and custom customer UDF plugin registry.</li></ul></div>
+              <div class="notes" hidden><strong>Speaker Notes:</strong> Be candid about Phase 1 scope (DuckDB baseline vs live SSIS server) and show the clear, practical path to enterprise rollout.</div>
+              <div class="footer">ParityForge &mdash; "We don't ask you to trust the migration. We prove it."</div>
+            </section>
+            
+  <div class="hud">Arrows: Next/Prev &bull; N: Notes &bull; F: Fullscreen</div>
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    let cur = 0;
+    function show(i) {
+      cur = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((s, idx) => s.classList.toggle('active', idx === cur));
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') show(cur + 1);
+      if (e.key === 'ArrowLeft') show(cur - 1);
+      if (e.key.toLowerCase() === 'n') document.querySelectorAll('.notes').forEach(n => n.hidden = !n.hidden);
+      if (e.key.toLowerCase() === 'f') document.documentElement.requestFullscreen?.();
+    });
+  </script>
+</body>
+</html>

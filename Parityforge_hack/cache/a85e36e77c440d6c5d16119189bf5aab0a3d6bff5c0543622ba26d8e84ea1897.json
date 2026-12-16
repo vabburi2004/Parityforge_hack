@@ -1,0 +1,69 @@
+{
+  "prompt_hash": "a85e36e77c440d6c5d16119189bf5aab0a3d6bff5c0543622ba26d8e84ea1897",
+  "mode": "recorded_replay",
+  "model": "parityforge-deterministic-seed",
+  "temperature": 0,
+  "system": "You are a senior data quality engineer. Given ONLY table schemas, aggregate statistics, and transformation business rules (never raw data), propose edge-case test rows covering NULL join keys, boundary thresholds, zero denominators, rounding, and SCD2 transitions. Return strict JSON matching the schema.",
+  "user": "{\"pipeline_id\": \"pipeline_b_account_risk_scd2\", \"sources\": {\"src_financial_txns\": {\"columns\": [{\"name\": \"Transaction_ID\", \"type\": \"string\"}, {\"name\": \"Sender_Account_ID\", \"type\": \"string\"}, {\"name\": \"Transaction_Timestamp\", \"type\": \"timestamp\"}, {\"name\": \"Transaction_Amount\", \"type\": \"double\"}, {\"name\": \"Currency\", \"type\": \"string\"}, {\"name\": \"Sender_Account_Risk_Score\", \"type\": \"double\"}, {\"name\": \"IP_Risk_Score\", \"type\": \"double\"}, {\"name\": \"Cross_Region_Flag\", \"type\": \"int\"}, {\"name\": \"Rapid_Transfer_Flag\", \"type\": \"int\"}, {\"name\": \"Balance_After\", \"type\": \"double\"}], \"stats\": {\"columns\": {\"Balance_After\": {\"max\": 710165.83, \"min\": 0.0, \"null_rate\": 0.0, \"type\": \"double\"}, \"Cross_Region_Flag\": {\"max\": 1, \"min\": 0, \"null_rate\": 0.0, \"type\": \"int\"}, \"Currency\": {\"categories\": [\"EUR\", \"GBP\", \"INR\", \"USD\"], \"distinct_count\": 4, \"null_rate\": 0.0, \"type\": \"string\"}, \"IP_Risk_Score\": {\"max\": 90.58, \"min\": 0.01, \"null_rate\": 0.0, \"type\": \"double\"}, \"Rapid_Transfer_Flag\": {\"max\": 1, \"min\": 0, \"null_rate\": 0.0, \"type\": \"int\"}, \"Sender_Account_ID\": {\"distinct_count\": 1796, \"null_rate\": 0.0, \"type\": \"string\"}, \"Sender_Account_Risk_Score\": {\"max\": 76.13, \"min\": 0.4, \"null_rate\": 0.0, \"type\": \"double\"}, \"Transaction_Amount\": {\"max\": 27009.17, \"min\": 5.0, \"null_rate\": 0.0, \"type\": \"double\"}, \"Transaction_ID\": {\"distinct_count\": 12000, \"null_rate\": 0.0, \"type\": \"string\"}, \"Transaction_Timestamp\": {\"distinct_count\": 11995, \"null_rate\": 0.0, \"type\": \"timestamp\"}}, \"row_count\": 12000}, \"table\": \"dataset_3.Financial_Transactions\"}}, \"steps\": [{\"business_rule\": \"Classify sender account risk_band, balance_tier, and AML monitoring_flag per transfer event\", \"id\": \"derive_risk_state\", \"type\": \"derive\"}, {\"business_rule\": \"Collapse consecutive unchanged (risk_band, balance_tier, monitoring_flag) states ordered by (event_ts, Transaction_ID)\", \"id\": \"filter_state_changes\", \"type\": \"filter\"}, {\"business_rule\": \"Compute SCD Type 2 effective_from, effective_to (next event minus 1s or 9999-12-31 23:59:59), and is_current flag\", \"id\": \"build_scd2_history\", \"type\": \"scd2\"}]}",
+  "json_schema": {
+    "$defs": {
+      "EdgeCaseSpec": {
+        "description": "Validated edge-case specification linked to a pipeline step business rule.",
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "target_step": {
+            "title": "Target Step",
+            "type": "string"
+          },
+          "targeted_rule": {
+            "title": "Targeted Rule",
+            "type": "string"
+          },
+          "source_table": {
+            "title": "Source Table",
+            "type": "string"
+          },
+          "mutations": {
+            "additionalProperties": true,
+            "title": "Mutations",
+            "type": "object"
+          }
+        },
+        "required": [
+          "case_id",
+          "category",
+          "target_step",
+          "targeted_rule",
+          "source_table"
+        ],
+        "title": "EdgeCaseSpec",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "proposals": {
+        "items": {
+          "$ref": "#/$defs/EdgeCaseSpec"
+        },
+        "title": "Proposals",
+        "type": "array"
+      }
+    },
+    "title": "_EdgeCaseProposalList",
+    "type": "object"
+  },
+  "response": "{\"proposals\":[{\"case_id\":\"LLM_B_EXACT_BALANCE_THRESHOLD\",\"category\":\"boundary_threshold\",\"target_step\":\"derive_risk_state\",\"targeted_rule\":\"Balance_After >= 100000.0 assigns WHALE tier\",\"source_table\":\"src_financial_txns\",\"mutations\":{\"Balance_After\":100000.0,\"Sender_Account_Risk_Score\":25.0}}]}",
+  "created_at": "2026-12-13T16:20:56.235156+00:00",
+  "provenance": {
+    "source": "authored-fixture",
+    "model": "parityforge-deterministic-seed",
+    "recorded_date": "2026-12-13T16:20:56.235156+00:00"
+  }
+}

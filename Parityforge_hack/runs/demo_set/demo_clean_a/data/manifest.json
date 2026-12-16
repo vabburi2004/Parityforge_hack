@@ -1,0 +1,128 @@
+{
+  "run_id": "demo_clean_a",
+  "pipeline_id": "pipeline_a_fraud_enrichment",
+  "seed": 42,
+  "tiers": {
+    "baseline": {
+      "src_transactions": {
+        "table": "dataset_1.transactions",
+        "parquet_path": "runs\\demo_clean_a\\data\\baseline\\src_transactions.parquet",
+        "row_count": 10000
+      },
+      "src_customers": {
+        "table": "dataset_1.customers",
+        "parquet_path": "runs\\demo_clean_a\\data\\baseline\\src_customers.parquet",
+        "row_count": 1000
+      },
+      "src_merchants": {
+        "table": "dataset_1.merchants",
+        "parquet_path": "runs\\demo_clean_a\\data\\baseline\\src_merchants.parquet",
+        "row_count": 200
+      },
+      "src_devices": {
+        "table": "dataset_1.devices",
+        "parquet_path": "runs\\demo_clean_a\\data\\baseline\\src_devices.parquet",
+        "row_count": 1500
+      }
+    },
+    "edge_cases": {
+      "src_transactions": {
+        "table": "dataset_1.transactions",
+        "parquet_path": "runs\\demo_clean_a\\data\\edge_cases\\src_transactions.parquet",
+        "row_count": 49
+      },
+      "src_customers": {
+        "table": "dataset_1.customers",
+        "parquet_path": "runs\\demo_clean_a\\data\\edge_cases\\src_customers.parquet",
+        "row_count": 41
+      },
+      "src_merchants": {
+        "table": "dataset_1.merchants",
+        "parquet_path": "runs\\demo_clean_a\\data\\edge_cases\\src_merchants.parquet",
+        "row_count": 35
+      },
+      "src_devices": {
+        "table": "dataset_1.devices",
+        "parquet_path": "runs\\demo_clean_a\\data\\edge_cases\\src_devices.parquet",
+        "row_count": 57
+      }
+    },
+    "scale": {
+      "src_transactions": {
+        "table": "dataset_1.transactions",
+        "parquet_path": "runs\\demo_clean_a\\data\\scale\\src_transactions.parquet",
+        "row_count": 100000
+      },
+      "src_customers": {
+        "table": "dataset_1.customers",
+        "parquet_path": "runs\\demo_clean_a\\data\\scale\\src_customers.parquet",
+        "row_count": 1000
+      },
+      "src_merchants": {
+        "table": "dataset_1.merchants",
+        "parquet_path": "runs\\demo_clean_a\\data\\scale\\src_merchants.parquet",
+        "row_count": 200
+      },
+      "src_devices": {
+        "table": "dataset_1.devices",
+        "parquet_path": "runs\\demo_clean_a\\data\\scale\\src_devices.parquet",
+        "row_count": 1500
+      }
+    }
+  },
+  "edge_cases": [
+    {
+      "case_id": "A_NULL_JOIN_AND_ZERO_DENOM",
+      "category": "nulls_and_zero_div",
+      "target_step": "derive_fraud_features",
+      "targeted_rule": "NULL customer_id LEFT JOIN + NULLIF(average_spending_30d, 0.0)",
+      "source_table": "src_transactions",
+      "mutations": {
+        "transaction_id": "SYNTH_A_01"
+      }
+    },
+    {
+      "case_id": "A_DUPLICATE_DEVICES_NO_FANOUT",
+      "category": "duplicate_keys",
+      "target_step": "agg_device_posture",
+      "targeted_rule": "Pre-aggregate devices per customer_id without fan-out",
+      "source_table": "src_devices",
+      "mutations": {
+        "customer_id": "SYNTH_C01"
+      }
+    },
+    {
+      "case_id": "A_FILTER_BOUNDARIES_NEG_AND_DATE",
+      "category": "thresholds_negatives_dates",
+      "target_step": "filter_valid_txns",
+      "targeted_rule": "transaction_type IN ('Purchase','Transfer'), amount > 0, timestamp >= 2025-01-01",
+      "source_table": "src_transactions",
+      "mutations": {
+        "amount": 0.0
+      }
+    },
+    {
+      "case_id": "A_HALF_ROUNDING_AND_RISK_TIER",
+      "category": "rounding_and_thresholds",
+      "target_step": "derive_fraud_features",
+      "targeted_rule": "ROUND(..., 2) half-rounding + fraud_probability/merchant_risk thresholds",
+      "source_table": "src_transactions",
+      "mutations": {
+        "amount": 100.2,
+        "merchant_risk": 0.5
+      }
+    },
+    {
+      "case_id": "LLM_A_CASE_INSENSITIVE_COUNTRY",
+      "category": "string_case_boundary",
+      "target_step": "derive_fraud_features",
+      "targeted_rule": "UPPER(IP_country) <> UPPER(customer_country) cross-border check",
+      "source_table": "src_transactions",
+      "mutations": {
+        "IP_country": "usa",
+        "international": "No"
+      }
+    }
+  ],
+  "llm_proposed_count": 1
+}

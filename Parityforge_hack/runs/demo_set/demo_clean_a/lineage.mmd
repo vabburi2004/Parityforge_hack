@@ -1,0 +1,24 @@
+flowchart LR
+    subgraph Sources
+        src_transactions[("dataset_1.transactions")]
+        src_customers[("dataset_1.customers")]
+        src_merchants[("dataset_1.merchants")]
+        src_devices[("dataset_1.devices")]
+    end
+    subgraph Transformations
+        agg_device_posture["agg_device_posture\n(aggregate)"]
+        filter_valid_txns["filter_valid_txns\n(filter)"]
+        join_customer_merchant_device["join_customer_merchant_device\n(join)"]
+        derive_fraud_features["derive_fraud_features\n(derive)"]
+    end
+    subgraph Targets
+        fact_enriched_transactions[("fact_enriched_transactions")]
+    end
+    src_devices --> agg_device_posture
+    src_transactions --> filter_valid_txns
+    filter_valid_txns --> join_customer_merchant_device
+    src_customers --> join_customer_merchant_device
+    src_merchants --> join_customer_merchant_device
+    agg_device_posture --> join_customer_merchant_device
+    join_customer_merchant_device --> derive_fraud_features
+    derive_fraud_features --> fact_enriched_transactions

@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph Sources
+        src_bank_txns[("dataset_2.transactions")]
+        src_bank_customers[("dataset_2.customers")]
+    end
+    subgraph Transformations
+        join_customer_master["join_customer_master\n(join)"]
+        derive_fee_components["derive_fee_components\n(derive)"]
+        agg_category_monthly["agg_category_monthly\n(aggregate)"]
+    end
+    subgraph Targets
+        agg_merchant_monthly_settlement[("agg_merchant_monthly_settlement")]
+    end
+    src_bank_txns --> join_customer_master
+    src_bank_customers --> join_customer_master
+    join_customer_master --> derive_fee_components
+    derive_fee_components --> agg_category_monthly
+    agg_category_monthly --> agg_merchant_monthly_settlement

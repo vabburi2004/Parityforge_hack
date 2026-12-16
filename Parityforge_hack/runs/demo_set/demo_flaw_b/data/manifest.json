@@ -1,0 +1,92 @@
+{
+  "run_id": "demo_flaw_b",
+  "pipeline_id": "pipeline_b_account_risk_scd2",
+  "seed": 42,
+  "tiers": {
+    "baseline": {
+      "src_financial_txns": {
+        "table": "dataset_3.Financial_Transactions",
+        "parquet_path": "runs\\demo_set\\demo_flaw_b\\data\\baseline\\src_financial_txns.parquet",
+        "row_count": 12000
+      }
+    },
+    "edge_cases": {
+      "src_financial_txns": {
+        "table": "dataset_3.Financial_Transactions",
+        "parquet_path": "runs\\demo_set\\demo_flaw_b\\data\\edge_cases\\src_financial_txns.parquet",
+        "row_count": 82
+      }
+    },
+    "scale": {
+      "src_financial_txns": {
+        "table": "dataset_3.Financial_Transactions",
+        "parquet_path": "runs\\demo_set\\demo_flaw_b\\data\\scale\\src_financial_txns.parquet",
+        "row_count": 100000
+      }
+    }
+  },
+  "edge_cases": [
+    {
+      "case_id": "B_SCD2_NEW_KEY",
+      "category": "scd2_new",
+      "target_step": "build_scd2_history",
+      "targeted_rule": "Single event creates version 1 with sentinel 9999-12-31 23:59:59 and is_current=1",
+      "source_table": "src_financial_txns",
+      "mutations": {
+        "Sender_Account_ID": "SYNTH_ACC_NEW"
+      }
+    },
+    {
+      "case_id": "B_SCD2_UNCHANGED_COLLAPSE",
+      "category": "scd2_unchanged",
+      "target_step": "filter_state_changes",
+      "targeted_rule": "Consecutive identical states collapse via LAG change detection",
+      "source_table": "src_financial_txns",
+      "mutations": {
+        "Sender_Account_ID": "SYNTH_ACC_UNCH"
+      }
+    },
+    {
+      "case_id": "B_SCD2_REVERTED_STATE",
+      "category": "scd2_reinsert",
+      "target_step": "build_scd2_history",
+      "targeted_rule": "LOW->HIGH->LOW produces 3 distinct SCD2 versions",
+      "source_table": "src_financial_txns",
+      "mutations": {
+        "Sender_Account_ID": "SYNTH_ACC_REV"
+      }
+    },
+    {
+      "case_id": "B_TIMESTAMP_TIE_AND_THRESHOLDS",
+      "category": "thresholds_and_ties",
+      "target_step": "derive_risk_state",
+      "targeted_rule": "Tie-break by Transaction_ID + exact >=25.0 / >=70.0 / >=100000.0 boundaries",
+      "source_table": "src_financial_txns",
+      "mutations": {
+        "Sender_Account_ID": "SYNTH_ACC_TIE"
+      }
+    },
+    {
+      "case_id": "B_NULL_MEASURES",
+      "category": "nulls",
+      "target_step": "derive_risk_state",
+      "targeted_rule": "NULL risk/balance measures resolve cleanly to ELSE branches",
+      "source_table": "src_financial_txns",
+      "mutations": {
+        "Sender_Account_ID": "SYNTH_ACC_NULL"
+      }
+    },
+    {
+      "case_id": "LLM_B_EXACT_BALANCE_THRESHOLD",
+      "category": "boundary_threshold",
+      "target_step": "derive_risk_state",
+      "targeted_rule": "Balance_After >= 100000.0 assigns WHALE tier",
+      "source_table": "src_financial_txns",
+      "mutations": {
+        "Balance_After": 100000.0,
+        "Sender_Account_Risk_Score": 25.0
+      }
+    }
+  ],
+  "llm_proposed_count": 1
+}

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParityForge Proof Report — pipeline_a_fraud_enrichment</title>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111827; --border: #1f2937;
+      --text: #e5e7eb; --muted: #9ca3af; --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 32px 24px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #064e3b, #0f172a);
+      border: 1px solid #10b981; border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 24px; }
+    .hero .sub { color: #cbd5e1; font-size: 14px; }
+    .score-box { text-align: right; }
+    .score-val { font-size: 38px; font-weight: 800; color: #34d399; }
+    .score-lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #cbd5e1; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px 24px; margin-bottom: 20px;
+    }
+    h2 { margin: 0 0 14px; font-size: 18px; color: var(--accent); }
+    h3 { margin: 12px 0 8px; font-size: 14px; color: var(--muted); text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; background: #0f172a; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge.pass { background: #065f46; color: #a7f3d0; }
+    .badge.fail { background: #991b1b; color: #fecaca; }
+    .chip { background: #1e293b; color: #93c5fd; padding: 2px 8px; border-radius: 6px; font-size: 11px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    pre {
+      background: #020617; border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+      overflow-x: auto; font-size: 12px; line-height: 1.45; color: #e2e8f0; max-height: 460px;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .meta { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: #cbd5e1; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div>
+        <div class="badge pass">PARITY ACHIEVED</div>
+        <h1>ParityForge Proof Certificate &mdash; <code>pipeline_a_fraud_enrichment</code></h1>
+        <div class="sub">We don't ask you to trust the migration. We prove it.</div>
+        <div class="meta">
+          <span><strong>Run ID:</strong> <code>demo_clean_a</code></span>
+          <span><strong>Generated:</strong> 2026-12-13T16:34:13.705404+00:00</span>
+          <span><strong>Fix Iterations:</strong> 0 / 5</span>
+          <span><strong>Scale (100k):</strong> DuckDB 2.33s vs PySpark 25.59s</span>
+        </div>
+      </div>
+      <div class="score-box">
+        <div class="score-val">100.00 / 100</div>
+        <div class="score-lbl">Confidence Score</div>
+      </div>
+    </div>
+
+    
+        <section class="card">
+          <h2>1. Lineage &amp; Business Rules</h2>
+          <div class="grid-2">
+            <div><h3>Sources</h3><ul><li><code>src_transactions</code> &larr; <strong>dataset_1.transactions</strong> (15 cols)</li><li><code>src_customers</code> &larr; <strong>dataset_1.customers</strong> (9 cols)</li><li><code>src_merchants</code> &larr; <strong>dataset_1.merchants</strong> (6 cols)</li><li><code>src_devices</code> &larr; <strong>dataset_1.devices</strong> (4 cols)</li></ul></div>
+            <div><h3>Targets</h3><ul><li><code>fact_enriched_transactions</code> &larr; <code>derive_fraud_features</code> (15 cols)</li></ul></div>
+          </div>
+          <h3>Transformation Steps</h3>
+          <table>
+            <thead><tr><th>Step ID</th><th>Type</th><th>Inputs</th><th>Business Rule</th></tr></thead>
+            <tbody><tr><td><code>agg_device_posture</code></td><td><span class='chip'>aggregate</span></td><td>src_devices</td><td>Pre-aggregate device posture per customer_id so multi-device customers do not fan out transactions</td></tr><tr><td><code>filter_valid_txns</code></td><td><span class='chip'>filter</span></td><td>src_transactions</td><td>Filter rows satisfying: transaction_type IN (&#x27;Purchase&#x27;, &#x27;Transfer&#x27;) AND amount &gt; 0 AND CAST([timestamp] AS DATETIME2) &gt;= CAST(&#x27;2025-01-01 00:00:00&#x27; AS DATETIME2)</td></tr><tr><td><code>join_customer_merchant_device</code></td><td><span class='chip'>join</span></td><td>filter_valid_txns, src_customers, src_merchants, agg_device_posture</td><td>Combine filter_valid_txns, src_customers, src_merchants, agg_device_posture via LEFT OUTER JOIN customers, INNER JOIN merchants, LEFT OUTER JOIN agg_device_posture on customer_id;merchant_id;customer_id.</td></tr><tr><td><code>derive_fraud_features</code></td><td><span class='chip'>derive</span></td><td>join_customer_merchant_device</td><td>Normalize NULL loan_status, compute velocity ratio, tenure days, cross-border mismatch, FX-adjusted exposure, and composite risk tier</td></tr></tbody>
+          </table>
+        </section>
+        
+
+    <section class="card">
+      <h2>2. Per-Target Parity Diffs</h2>
+      <table>
+        <thead>
+          <tr><th>Tier</th><th>Target</th><th>Legacy Rows</th><th>PySpark Rows</th><th>Missing</th><th>Extra</th><th>Col Mismatches</th><th>Status</th></tr>
+        </thead>
+        <tbody><tr><td>edge_cases</td><td><code>fact_enriched_transactions</code></td><td class='num'>27</td><td class='num'>27</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td><span class="badge pass">PASS</span></td></tr><tr><td>baseline</td><td><code>fact_enriched_transactions</code></td><td class='num'>6,669</td><td class='num'>6,669</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td><span class="badge pass">PASS</span></td></tr><tr><td>scale</td><td><code>fact_enriched_transactions</code></td><td class='num'>66,690</td><td class='num'>66,690</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td><span class="badge pass">PASS</span></td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>3. Edge-Case Coverage Matrix</h2>
+      <table>
+        <thead><tr><th>Case ID</th><th>Category</th><th>Targeted Rule</th><th>Status</th><th>Details</th></tr></thead>
+        <tbody><tr><td><code>A_NULL_JOIN_AND_ZERO_DENOM</code></td><td>nulls_and_zero_div</td><td>NULL customer_id LEFT JOIN + NULLIF(average_spending_30d, 0.0)</td><td><span class="badge pass">PASS</span></td><td>Exact parity</td></tr><tr><td><code>A_DUPLICATE_DEVICES_NO_FANOUT</code></td><td>duplicate_keys</td><td>Pre-aggregate devices per customer_id without fan-out</td><td><span class="badge pass">PASS</span></td><td>Exact parity</td></tr><tr><td><code>A_FILTER_BOUNDARIES_NEG_AND_DATE</code></td><td>thresholds_negatives_dates</td><td>transaction_type IN (&#x27;Purchase&#x27;,&#x27;Transfer&#x27;), amount &gt; 0, timestamp &gt;= 2025-01-01</td><td><span class="badge pass">PASS</span></td><td>Exact parity</td></tr><tr><td><code>A_HALF_ROUNDING_AND_RISK_TIER</code></td><td>rounding_and_thresholds</td><td>ROUND(..., 2) half-rounding + fraud_probability/merchant_risk thresholds</td><td><span class="badge pass">PASS</span></td><td>Exact parity</td></tr><tr><td><code>LLM_A_CASE_INSENSITIVE_COUNTRY</code></td><td>string_case_boundary</td><td>UPPER(IP_country) &lt;&gt; UPPER(customer_country) cross-border check</td><td><span class="badge pass">PASS</span></td><td>Exact parity</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>4. Side-by-Side Code Proof</h2>
+      <div class="grid-2">
+        <div>
+          <h3>Legacy Baseline SQL (DuckDB)</h3>
+          <pre><code>-- Target: fact_enriched_transactions
+WITH filter_valid_txns AS (
+SELECT transaction_id, customer_id, merchant_id, CAST(&quot;timestamp&quot; AS TIMESTAMP) AS transaction_ts, amount, currency, payment_method, transaction_type, IP_country, international, failed_login_attempts, average_spending_30d, merchant_risk, fraud_probability, is_fraud FROM dataset_1.transactions WHERE transaction_type IN (&#x27;Purchase&#x27;, &#x27;Transfer&#x27;) AND amount &gt; 0 AND CAST(&quot;timestamp&quot; AS TIMESTAMP) &gt;= CAST(&#x27;2025-01-01 00:00:00&#x27; AS TIMESTAMP)
+), agg_device_posture AS (
+SELECT customer_id, COUNT(*) AS device_count, MAX(CASE WHEN rooted = &#x27;Yes&#x27; THEN 1 ELSE 0 END) AS has_rooted_device, SUM(CASE WHEN trusted_device = &#x27;Yes&#x27; THEN 1 ELSE 0 END) AS trusted_device_count FROM dataset_1.devices GROUP BY customer_id
+), join_customer_merchant_device AS (
+SELECT t.transaction_id, t.customer_id, t.merchant_id, m.merchant_name, t.transaction_ts, t.transaction_type, t.amount, t.IP_country, t.international, t.failed_login_attempts, t.average_spending_30d, t.merchant_risk, t.fraud_probability, t.is_fraud, c.country AS customer_country, c.customer_since, c.loan_status, m.fraud_history, d.has_rooted_device FROM filter_valid_txns AS t LEFT JOIN dataset_1.customers AS c ON t.customer_id = c.customer_id INNER JOIN dataset_1.merchants AS m ON t.merchant_id = m.merchant_id LEFT JOIN agg_device_posture AS d ON t.customer_id = d.customer_id
+), derive_fraud_features AS (
+SELECT transaction_id, customer_id, merchant_id, merchant_name, transaction_ts, transaction_type, amount, ROUND(amount * (1.0 + CASE WHEN international = &#x27;Yes&#x27; THEN 0.025 ELSE 0.0 END), 2) AS adjusted_exposure_inr, ROUND(amount / NULLIF(average_spending_30d, 0.0), 4) AS spending_velocity_ratio, COALESCE(loan_status, &#x27;No_Loan&#x27;) AS loan_status_clean, DATE_DIFF(&#x27;DAY&#x27;, CAST(CAST(customer_since AS DATE) AS TIMESTAMP), CAST(CAST(transaction_ts AS DATE) AS TIMESTAMP)) AS customer_tenure_days, CASE WHEN UPPER(IP_country) &lt;&gt; UPPER(customer_country) THEN 1 ELSE 0 END AS cross_border_mismatch, COALESCE(has_rooted_device, 0) AS has_rooted_device_flag, CASE WHEN fraud_probability &gt;= 0.75 OR (fraud_history = &#x27;Yes&#x27; AND COALESCE(has_rooted_device, 0) = 1) THEN &#x27;CRITICAL&#x27; WHEN merchant_risk &gt;= 0.50 OR failed_login_attempts &gt;= 3 THEN &#x27;ELEVATED&#x27; ELSE &#x27;STANDARD&#x27; END AS composite_risk_tier, is_fraud FROM join_customer_merchant_device
+)
+SELECT * FROM derive_fraud_features;</code></pre>
+        </div>
+        <div>
+          <h3>Migrated PySpark (DataFrame API)</h3>
+          <pre><code>&quot;&quot;&quot;Auto-generated PySpark migration for pipeline_a_fraud_enrichment (ParityForge).&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from pyspark.sql import DataFrame, SparkSession, Window
+from pyspark.sql import functions as F
+from pyspark.sql.types import DoubleType
+
+
+def _pf_round(val: float | None, scale: int = 0) -&gt; float | None:
+    &quot;&quot;&quot;IEEE-754 exact rounding matching legacy C/DuckDB double ROUND semantics.&quot;&quot;&quot;
+    if val is None:
+        return None
+    return float(round(float(val), int(scale)))
+
+
+def create_spark_session(app_name: str = &#x27;pipeline_a_fraud_enrichment&#x27;) -&gt; SparkSession:
+    &quot;&quot;&quot;Create a local-mode SparkSession for deterministic execution.&quot;&quot;&quot;
+    spark = SparkSession.builder.appName(app_name).master(&quot;local[*]&quot;).getOrCreate()
+    spark.udf.register(&quot;pf_round&quot;, _pf_round, DoubleType())
+    return spark
+
+
+def step_agg_device_posture(src_devices: DataFrame) -&gt; DataFrame:
+    &quot;&quot;&quot;Pre-aggregate device posture per customer_id so multi-device customers do not fan out transactions&quot;&quot;&quot;
+    df = src_devices
+    df = df.groupBy(&#x27;customer_id&#x27;).agg(
+        F.expr(&#x27;COUNT(*)&#x27;).alias(&#x27;device_count&#x27;),
+        F.expr(&quot;MAX(CASE WHEN rooted = &#x27;Yes&#x27; THEN 1 ELSE 0 END)&quot;).alias(&#x27;has_rooted_device&#x27;),
+        F.expr(&quot;SUM(CASE WHEN trusted_device = &#x27;Yes&#x27; THEN 1 ELSE 0 END)&quot;).alias(&#x27;trusted_device_count&#x27;)
+    )
+    return df
+
+
+def step_filter_valid_txns(src_transactions: DataFrame) -&gt; DataFrame:
+    &quot;&quot;&quot;Filter rows satisfying: transaction_type IN (&#x27;Purchase&#x27;, &#x27;Transfer&#x27;) AND amount &gt; 0 AND CAST([timestamp] AS DATETIME2) &gt;= CAST(&#x27;2025-01-01 00:00:00&#x27; AS DATETIME2)&quot;&quot;&quot;
+    df = src_transactions
+    df = df.filter(F.expr(&quot;transaction_type IN (&#x27;Purchase&#x27;, &#x27;Transfer&#x27;) AND amount &gt; 0 AND CAST(`timestamp` AS TIMESTAMP) &gt;= CAST(&#x27;2025-01-01 00:00:00&#x27; AS TIMESTAMP)&quot;))
+    df = df.select(
+        F.col(&#x27;transaction_id&#x27;),
+        F.col(&#x27;customer_id&#x27;),
+        F.col(&#x27;merchant_id&#x27;),
+        F.expr(&#x27;CAST(`timestamp` AS TIMESTAMP)&#x27;).alias(&#x27;transaction_ts&#x27;),
+        F.col(&#x27;amount&#x27;),
+        F.col(&#x27;currency&#x27;),
+        F.col(&#x27;payment_method&#x27;),
+        F.col(&#x27;transaction_type&#x27;),
+        F.col(&#x27;IP_country&#x27;),
+        F.col(&#x27;international&#x27;),
+        F.col(&#x27;failed_login_attempts&#x27;),
+        F.col(&#x27;average_spending_30d&#x27;),
+        F.col(&#x27;merchant_risk&#x27;),
+        F.col(&#x27;fraud_probability&#x27;),
+        F.col(&#x27;is_fraud&#x27;)
+    )
+    return df
+
+
+def step_join_customer_merchant_device(filter_valid_txns: DataFrame, src_customers: DataFrame, src_merchants: DataFrame, agg_device_posture: DataFrame) -&gt; DataFrame:
+    &quot;&quot;&quot;Combine filter_valid_txns, src_customers, src_merchants, agg_device_posture via LEFT OUTER JOIN customers, INNER JOIN merchants, LEFT OUTER JOIN agg_device_posture on customer_id;merchant_id;customer_id.&quot;&quot;&quot;
+    df = filter_valid_txns.alias(&#x27;t&#x27;)
+    df = df.join(src_customers.alias(&#x27;c&#x27;), on=F.expr(&#x27;t.customer_id = c.customer_id&#x27;), how=&#x27;left&#x27;)
+    df = df.join(src_merchants.alias(&#x27;m&#x27;), on=F.expr(&#x27;t.merchant_id = m.merchant_id&#x27;), how=&#x27;inner&#x27;)
+    df = df.join(agg_device_posture.alias(&#x27;d&#x27;), on=F.expr(&#x27;t.customer_id = d.customer_id&#x27;), how=&#x27;left&#x27;)
+    df = df.select(
+        F.expr(&#x27;t.transaction_id&#x27;),
+        F.expr(&#x27;t.customer_id&#x27;),
+        F.expr(&#x27;t.merchant_id&#x27;),
+        F.expr(&#x27;m.merchant_name&#x27;),
+        F.expr(&#x27;t.transaction_ts&#x27;),
+        F.expr(&#x27;t.transaction_type&#x27;),
+        F.expr(&#x27;t.amount&#x27;),
+        F.expr(&#x27;t.IP_country&#x27;),
+        F.expr(&#x27;t.international&#x27;),
+        F.expr(&#x27;t.failed_login_attempts&#x27;),
+        F.expr(&#x27;t.average_spending_30d&#x27;),
+        F.expr(&#x27;t.merchant_risk&#x27;),
+        F.expr(&#x27;t.fraud_probability&#x27;),
+        F.expr(&#x27;t.is_fraud&#x27;),
+        F.expr(&#x27;c.country&#x27;).alias(&#x27;customer_country&#x27;),
+        F.expr(&#x27;c.customer_since&#x27;),
+        F.expr(&#x27;c.loan_status&#x27;),
+        F.expr(&#x27;m.fraud_history&#x27;),
+        F.expr(&#x27;d.has_rooted_device&#x27;)
+    )
+    return df
+
+
+def step_derive_fraud_features(join_customer_merchant_device: DataFrame) -&gt; DataFrame:
+    &quot;&quot;&quot;Normalize NULL loan_status, compute velocity ratio, tenure days, cross-border mismatch, FX-adjusted exposure, and composite risk tier&quot;&quot;&quot;
+    df = join_customer_merchant_device
+    df = df.select(
+        F.col(&#x27;transaction_id&#x27;),
+        F.col(&#x27;customer_id&#x27;),
+        F.col(&#x27;merchant_id&#x27;),
+        F.col(&#x27;merchant_name&#x27;),
+        F.col(&#x27;transaction_ts&#x27;),
+        F.col(&#x27;transaction_type&#x27;),
+        F.col(&#x27;amount&#x27;),
+        F.expr(&quot;PF_ROUND(amount * (1.0 + IF(international = &#x27;Yes&#x27;, 0.025, 0.0)), 2)&quot;).alias(&#x27;adjusted_exposure_inr&#x27;),
+        F.expr(&#x27;PF_ROUND(amount / NULLIF(average_spending_30d, 0.0), 4)&#x27;).alias(&#x27;spending_velocity_ratio&#x27;),
+        F.expr(&quot;COALESCE(loan_status, &#x27;No_Loan&#x27;)&quot;).alias(&#x27;loan_status_clean&#x27;),
+        F.expr(&#x27;DATEDIFF(CAST(CAST(transaction_ts AS DATE) AS TIMESTAMP), CAST(CAST(customer_since AS DATE) AS TIMESTAMP))&#x27;).alias(&#x27;customer_tenure_days&#x27;),
+        F.expr(&#x27;CASE WHEN UPPER(IP_country) &lt;&gt; UPPER(customer_country) THEN 1 ELSE 0 END&#x27;).alias(&#x27;cross_border_mismatch&#x27;),
+        F.expr(&#x27;COALESCE(has_rooted_device, 0)&#x27;).alias(&#x27;has_rooted_device_flag&#x27;),
+        F.expr(&quot;CASE WHEN fraud_probability &gt;= 0.75 OR (fraud_history = &#x27;Yes&#x27; AND COALESCE(has_rooted_device, 0) = 1) THEN &#x27;CRITICAL&#x27; WHEN merchant_risk &gt;= 0.50 OR failed_login_attempts &gt;= 3 THEN &#x27;ELEVATED&#x27; ELSE &#x27;STANDARD&#x27; END&quot;).alias(&#x27;composite_risk_tier&#x27;),
+        F.col(&#x27;is_fraud&#x27;)
+    )
+    return df
+
+
+def run_pipeline(spark: SparkSession, sources: dict[str, DataFrame]) -&gt; dict[str, DataFrame]:
+    &quot;&quot;&quot;Execute all pipeline steps in topological order and return target DataFrames.&quot;&quot;&quot;
+    src_transactions = sources[&#x27;src_transactions&#x27;]
+    src_customers = sources[&#x27;src_customers&#x27;]
+    src_merchants = sources[&#x27;src_merchants&#x27;]
+    src_devices = sources[&#x27;src_devices&#x27;]
+    agg_device_posture = step_agg_device_posture(src_devices)
+    filter_valid_txns = step_filter_valid_txns(src_transactions)
+    join_customer_merchant_device = step_join_customer_merchant_device(filter_valid_txns, src_customers, src_merchants, agg_device_posture)
+    derive_fraud_features = step_derive_fraud_features(join_customer_merchant_device)
+    return {&#x27;fact_enriched_transactions&#x27;: derive_fraud_features}
+</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>5. Governance &amp; Compliance Attestation</h2>
+      <ul>
+        <li>Data Classification: <strong>100% synthetic / non-PII datasets</strong> (verified via <code>docs/dataset_audit.md</code>).</li>
+        <li>Model Boundary: Raw dataset rows are never transmitted to LLMs; prompts contain schemas, business rules, and aggregate stats only at <code>temperature=0</code>.</li>
+        <li>Reproducibility: Deterministic seed &amp; SHA-256 prompt-hashed cache under <code>cache/</code>.</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>

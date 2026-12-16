@@ -1,0 +1,16 @@
+flowchart LR
+    subgraph Sources
+        src_financial_txns[("dataset_3.Financial_Transactions")]
+    end
+    subgraph Transformations
+        derive_risk_state["derive_risk_state\n(derive)"]
+        filter_state_changes["filter_state_changes\n(filter)"]
+        build_scd2_history["build_scd2_history\n(scd2)"]
+    end
+    subgraph Targets
+        dim_account_risk_scd2[("dim_account_risk_scd2")]
+    end
+    src_financial_txns --> derive_risk_state
+    derive_risk_state --> filter_state_changes
+    filter_state_changes --> build_scd2_history
+    build_scd2_history --> dim_account_risk_scd2

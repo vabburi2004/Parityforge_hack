@@ -1,0 +1,83 @@
+{
+  "run_id": "demo_clean_c",
+  "pipeline_id": "pipeline_c_merchant_tier_agg",
+  "generated_at": "2026-12-13T16:36:32.130829Z",
+  "diffs_by_tier": {
+    "edge_cases": [
+      {
+        "target": "agg_merchant_monthly_settlement",
+        "row_count_legacy": 65,
+        "row_count_new": 65,
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "column_mismatches": [],
+        "passed": true
+      }
+    ],
+    "baseline": [
+      {
+        "target": "agg_merchant_monthly_settlement",
+        "row_count_legacy": 69,
+        "row_count_new": 69,
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "column_mismatches": [],
+        "passed": true
+      }
+    ],
+    "scale": [
+      {
+        "target": "agg_merchant_monthly_settlement",
+        "row_count_legacy": 69,
+        "row_count_new": 69,
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "column_mismatches": [],
+        "passed": true
+      }
+    ]
+  },
+  "iterations_used": 0,
+  "max_iterations": 5,
+  "edge_case_coverage": [
+    {
+      "case_id": "C_NULL_AND_UNREGISTERED_JOIN",
+      "category": "nulls_left_join",
+      "targeted_rule": "LEFT JOIN keeps customer_id=0 and NULL customer_id as UNREGISTERED",
+      "passed": true,
+      "details": "Exact parity"
+    },
+    {
+      "case_id": "C_INT_DIVISION_TRAP",
+      "category": "integer_division",
+      "targeted_rule": "T-SQL integer division (SUM(is_fraud)*100)//COUNT(*) truncates 33.33->33",
+      "passed": true,
+      "details": "Exact parity"
+    },
+    {
+      "case_id": "C_CATEGORY_AND_VOLUME_TIERS",
+      "category": "thresholds_and_rounding",
+      "targeted_rule": "electronics>=500.0 rate, ROUND(...,2) on .5 boundaries, GOLD>=1M / PLATINUM>=5M tiers",
+      "passed": true,
+      "details": "Exact parity"
+    },
+    {
+      "case_id": "C_ZERO_FRAUD_AND_NEGATIVE",
+      "category": "empty_and_negatives",
+      "targeted_rule": "0 fraud group + negative amount handling",
+      "passed": true,
+      "details": "Exact parity"
+    },
+    {
+      "case_id": "LLM_C_ELECTRONICS_THRESHOLD",
+      "category": "boundary_threshold",
+      "targeted_rule": "electronics with amount >= 500.0 uses 0.0225 interchange rate",
+      "passed": true,
+      "details": "Exact parity"
+    }
+  ],
+  "scale_runtime_legacy_s": 1.905,
+  "scale_runtime_new_s": 20.0318,
+  "confidence_score": 100.0,
+  "passed": true
+}

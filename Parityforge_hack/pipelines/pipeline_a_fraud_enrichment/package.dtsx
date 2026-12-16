@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/13/2026 10:00:00 AM"
+  DTS:CreatorName="ParityForgeLegacyGen"
+  DTS:DTSID="{A1000001-0001-4000-8000-000000000001}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:ObjectName="pipeline_a_fraud_enrichment"
+  DTS:PackageType="5"
+  DTS:VersionBuild="1">
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[OLEDB_Banking_DW]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{A1000002-0001-4000-8000-000000000002}"
+      DTS:ObjectName="OLEDB_Banking_DW">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectionString="Data Source=LEGACY-SQL01;Initial Catalog=dataset_1;Provider=SQLNCLI11.1;Integrated Security=SSPI;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\DFT_Fraud_Transaction_Enrichment"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:Description="Data Flow Task: Multi-table join, filtering, and derived fraud risk enrichment"
+      DTS:DTSID="{A1000003-0001-4000-8000-000000000003}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:ObjectName="DFT_Fraud_Transaction_Enrichment">
+      <DTS:ObjectData>
+        <pipeline version="1">
+          <components>
+            <component id="1" name="src_transactions" componentClassID="Microsoft.OLEDBSource" description="OLE DB Source">
+              <properties>
+                <property name="OpenRowset">[dataset_1].[transactions]</property>
+                <property name="AccessMode">0</property>
+              </properties>
+              <connections>
+                <connection name="OleDbConnection" connectionManagerID="Package.ConnectionManagers[OLEDB_Banking_DW]" />
+              </connections>
+              <outputs>
+                <output id="101" name="OLE DB Source Output">
+                  <outputColumns>
+                    <outputColumn name="transaction_id" dataType="wstr" length="20" />
+                    <outputColumn name="customer_id" dataType="wstr" length="20" />
+                    <outputColumn name="merchant_id" dataType="wstr" length="20" />
+                    <outputColumn name="timestamp" dataType="dbTimeStamp" />
+                    <outputColumn name="amount" dataType="r8" />
+                    <outputColumn name="currency" dataType="wstr" length="10" />
+                    <outputColumn name="payment_method" dataType="wstr" length="30" />
+                    <outputColumn name="transaction_type" dataType="wstr" length="30" />
+                    <outputColumn name="IP_country" dataType="wstr" length="40" />
+                    <outputColumn name="international" dataType="wstr" length="5" />
+                    <outputColumn name="failed_login_attempts" dataType="i4" />
+                    <outputColumn name="average_spending_30d" dataType="r8" />
+                    <outputColumn name="merchant_risk" dataType="r8" />
+                    <outputColumn name="fraud_probability" dataType="r8" />
+                    <outputColumn name="is_fraud" dataType="i4" />
+                  </outputColumns>
+                </output>
+              </outputs>
+            </component>
+
+            <component id="2" name="src_customers" componentClassID="Microsoft.OLEDBSource" description="OLE DB Source">
+              <properties>
+                <property name="OpenRowset">[dataset_1].[customers]</property>
+                <property name="AccessMode">0</property>
+              </properties>
+              <connections>
+                <connection name="OleDbConnection" connectionManagerID="Package.ConnectionManagers[OLEDB_Banking_DW]" />
+              </connections>
+              <outputs>
+                <output id="102" name="OLE DB Source Output">
+                  <outputColumns>
+                    <outputColumn name="customer_id" dataType="wstr" length="20" />
+                    <outputColumn name="country" dataType="wstr" length="40" />
+                    <outputColumn name="city" dataType="wstr" length="40" />
+                    <outputColumn name="annual_income" dataType="i8" />
+                    <outputColumn name="credit_score" dataType="i4" />
+                    <outputColumn name="customer_since" dataType="dbDate" />
+                    <outputColumn name="account_type" dataType="wstr" length="30" />
+                    <outputColumn name="risk_level" dataType="wstr" length="20" />
+                    <outputColumn name="loan_status" dataType="wstr" length="20" />
+                  </outputColumns>
+                </output>
+              </outputs>
+            </component>
+
+            <component id="3" name="src_merchants" componentClassID="Microsoft.OLEDBSource" description="OLE DB Source">
+              <properties>
+                <property name="OpenRowset">[dataset_1].[merchants]</property>
+                <property name="AccessMode">0</property>
+              </properties>
+              <connections>
+                <connection name="OleDbConnection" connectionManagerID="Package.ConnectionManagers[OLEDB_Banking_DW]" />
+              </connections>
+              <outputs>
+                <output id="103" name="OLE DB Source Output">
+                  <outputColumns>
+                    <outputColumn name="merchant_id" dataType="wstr" length="20" />
+                    <outputColumn name="merchant_name" dataType="wstr" length="80" />
+                    <outputColumn name="category" dataType="wstr" length="40" />
+                    <outputColumn name="country" dataType="wstr" length="40" />
+                    <outputColumn name="risk_score" dataType="r8" />
+                    <outputColumn name="fraud_history" dataType="wstr" length="5" />
+                  </outputColumns>
+                </output>
+              </outputs>
+            </component>
+
+            <component id="4" name="src_devices" componentClassID="Microsoft.OLEDBSource" description="OLE DB Source">
+              <properties>
+                <property name="OpenRowset">[dataset_1].[devices]</property>
+                <property name="AccessMode">0</property>
+              </properties>
+              <connections>
+                <connection name="OleDbConnection" connectionManagerID="Package.ConnectionManagers[OLEDB_Banking_DW]" />
+              </connections>
+              <outputs>
+                <output id="104" name="OLE DB Source Output">
+                  <outputColumns>
+                    <outputColumn name="device_id" dataType="wstr" length="20" />
+                    <outputColumn name="customer_id" dataType="wstr" length="20" />
+                    <outputColumn name="rooted" dataType="wstr" length="5" />
+                    <outputColumn name="trusted_device" dataType="wstr" length="5" />
+                  </outputColumns>
+                </output>
+              </outputs>
+            </component>
+
+            <component id="5" name="agg_device_posture" componentClassID="Microsoft.Aggregate" description="Aggregate">
+              <properties>
+                <property name="GroupByColumns">customer_id</property>
+                <property name="BusinessRule">Pre-aggregate device posture per customer_id so multi-device customers do not fan out transactions</property>
+              </properties>
+              <inputs>
+                <input id="205" name="Aggregate Input 1">
+                  <inputColumns>
+                    <inputColumn name="customer_id" />
+                    <inputColumn name="rooted" />
+                    <inputColumn name="trusted_device" />
+                  </inputColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output id="105" name="Aggregate Output 1">
+                  <outputColumns>
+                    <outputColumn name="customer_id" aggregationType="GroupBy" sourceColumn="customer_id" />
+                    <outputColumn name="device_count" aggregationType="CountAll" sourceColumn="*" />
+                    <outputColumn name="has_rooted_device" aggregationType="Max" expression="CASE WHEN rooted = 'Yes' THEN 1 ELSE 0 END" />
+                    <outputColumn name="trusted_device_count" aggregationType="Sum" expression="CASE WHEN trusted_device = 'Yes' THEN 1 ELSE 0 END" />
+                  </outputColumns>
+                </output>
+              </outputs>
+            </component>
+
+            <component id="6" name="filter_valid_txns" componentClassID="Microsoft.ConditionalSplit" description="Conditional Split">
+              <properties>
+                <property name="DefaultOutputName">Excluded_Refunds_Or_Invalid</property>
+              </properties>
+              <inputs>
+                <input id="206" name="Conditional Split Input" />
+              </inputs>
+              <outputs>
+                <output id="106" name="Valid_Purchase_Transfer">
+                  <properties>
+                    <property name="FriendlyExpression">(transaction_type == "Purchase" || transaction_type == "Transfer") &amp;&amp; amount &gt; 0 &amp;&amp; timestamp &gt;= (DT_DBTIMESTAMP)"2025-01-01 00:00:00"</property>
+                    <property name="EvaluationOrder">0</property>
+                  </properties>
+                </output>
+                <output id="1062" name="Excluded_Refunds_Or_Invalid" isDefaultOut="true" />
+              </outputs>
+            </component>
+
+            <component id="7" name="join_customer_merchant_device" componentClassID="Microsoft.MergeJoin" description="Merge Join">
+              <properties>
+                <property name="JoinType">LEFT OUTER JOIN customers, INNER JOIN merchants, LEFT OUTER JOIN agg_device_posture</property>
+                <property name="JoinKeys">customer_id;merchant_id;customer_id</property>
+              </properties>
+              <inputs>
+                <input id="2071" name="Merge Join Left Input (Transactions)" />
+                <input id="2072" name="Merge Join Right Input (Customers)" />
+                <input id="2073" name="Lookup Input (Merchants)" />
+                <input id="2074" name="Lookup Input (Device Posture)" />
+              </inputs>
+              <outputs>
+                <output id="107" name="Merge Join Output" />
+              </outputs>
+            </component>
+
+            <component id="8" name="derive_fraud_features" componentClassID="Microsoft.DerivedColumn" description="Derived Column">
+              <properties>
+                <property name="BusinessRule">Normalize NULL loan_status, compute velocity ratio, tenure days, cross-border mismatch, FX-adjusted exposure, and composite risk tier</property>
+              </properties>
+              <inputs>
+                <input id="208" name="Derived Column Input" />
+              </inputs>
+              <outputs>
+                <output id="108" name="Derived Column Output">
+                  <outputColumns>
+                    <outputColumn name="loan_status_clean" dataType="wstr" length="20">
+                      <properties>
+                        <property name="FriendlyExpression">ISNULL(loan_status) ? "No_Loan" : loan_status</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn name="spending_velocity_ratio" dataType="r8">
+                      <properties>
+                        <property name="FriendlyExpression">ROUND(amount / (average_spending_30d == 0.0 ? NULL(DT_R8) : average_spending_30d), 4)</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn name="cross_border_mismatch" dataType="i4">
+                      <properties>
+                        <property name="FriendlyExpression">UPPER(IP_country) != UPPER(customer_country) ? 1 : 0</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn name="customer_tenure_days" dataType="i4">
+                      <properties>
+                        <property name="FriendlyExpression">DATEDIFF("dd", (DT_DBDATE)customer_since, (DT_DBDATE)timestamp)</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn name="has_rooted_device_flag" dataType="i4">
+                      <properties>
+                        <property name="FriendlyExpression">ISNULL(has_rooted_device) ? 0 : has_rooted_device</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn name="adjusted_exposure_inr" dataType="r8">
+                      <properties>
+                        <property name="FriendlyExpression">ROUND(amount * (1.0 + (international == "Yes" ? 0.025 : 0.0)), 2)</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn name="composite_risk_tier" dataType="wstr" length="20">
+                      <properties>
+                        <property name="FriendlyExpression">fraud_probability &gt;= 0.75 || (fraud_history == "Yes" &amp;&amp; (ISNULL(has_rooted_device) ? 0 : has_rooted_device) == 1) ? "CRITICAL" : (merchant_risk &gt;= 0.50 || failed_login_attempts &gt;= 3 ? "ELEVATED" : "STANDARD")</property>
+                      </properties>
+                    </outputColumn>
+                  </outputColumns>
+                </output>
+              </outputs>
+            </component>
+
+            <component id="9" name="fact_enriched_transactions" componentClassID="Microsoft.OLEDBDestination" description="OLE DB Destination">
+              <properties>
+                <property name="OpenRowset">[dbo].[fact_enriched_transactions]</property>
+                <property name="AccessMode">3</property>
+              </properties>
+              <connections>
+                <connection name="OleDbConnection" connectionManagerID="Package.ConnectionManagers[OLEDB_Banking_DW]" />
+              </connections>
+              <inputs>
+                <input id="209" name="OLE DB Destination Input">
+                  <inputColumns>
+                    <inputColumn name="transaction_id" />
+                    <inputColumn name="customer_id" />
+                    <inputColumn name="merchant_id" />
+                    <inputColumn name="merchant_name" />
+                    <inputColumn name="transaction_ts" />
+                    <inputColumn name="transaction_type" />
+                    <inputColumn name="amount" />
+                    <inputColumn name="adjusted_exposure_inr" />
+                    <inputColumn name="spending_velocity_ratio" />
+                    <inputColumn name="loan_status_clean" />
+                    <inputColumn name="customer_tenure_days" />
+                    <inputColumn name="cross_border_mismatch" />
+                    <inputColumn name="has_rooted_device_flag" />
+                    <inputColumn name="composite_risk_tier" />
+                    <inputColumn name="is_fraud" />
+                  </inputColumns>
+                </input>
+              </inputs>
+            </component>
+          </components>
+
+          <paths>
+            <path id="301" name="Devices_To_Agg" startId="104" endId="205" />
+            <path id="302" name="Txns_To_Filter" startId="101" endId="206" />
+            <path id="303" name="ValidTxns_To_Join" startId="106" endId="2071" />
+            <path id="304" name="Customers_To_Join" startId="102" endId="2072" />
+            <path id="305" name="Merchants_To_Join" startId="103" endId="2073" />
+            <path id="306" name="AggDevices_To_Join" startId="105" endId="2074" />
+            <path id="307" name="Joined_To_Derive" startId="107" endId="208" />
+            <path id="308" name="Derived_To_Dest" startId="108" endId="209" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+</DTS:Executable>

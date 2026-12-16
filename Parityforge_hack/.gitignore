@@ -1,0 +1,27 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets & environment
+.env
+*.key
+*.pem
+
+# Transient runs & build outputs (keep curated runs/demo_set/)
+runs/verify_*
+runs/smoke_*
+runs/cache_seed_*
+runs/ui_*
+dist/
+*.log
+
+.venv/
+.venv-1/
+__pycache__/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+*.pyc

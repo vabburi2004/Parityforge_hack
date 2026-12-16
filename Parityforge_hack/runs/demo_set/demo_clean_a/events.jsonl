@@ -1,0 +1,19 @@
+{"ts":"2026-12-13T16:32:50.622015Z","agent":"system","status":"start","message":"Starting ParityForge end-to-end verification for pipeline_a_fraud_enrichment (mode=replay)","payload":{"pipeline":"pipeline_a_fraud_enrichment","mode":"replay","seed":42,"scale_rows":100000}}
+{"ts":"2026-12-13T16:32:50.624101Z","agent":"parser","status":"start","message":"Parsing pipeline from pipeline_a_fraud_enrichment","payload":{"pipeline_dir":"pipelines\\pipeline_a_fraud_enrichment"}}
+{"ts":"2026-12-13T16:32:50.678830Z","agent":"parser","status":"progress","message":"Parsed step agg_device_posture (aggregate)","payload":{"step_id":"agg_device_posture","used_llm":false}}
+{"ts":"2026-12-13T16:32:50.683428Z","agent":"parser","status":"progress","message":"Parsed step filter_valid_txns (filter)","payload":{"step_id":"filter_valid_txns","used_llm":false}}
+{"ts":"2026-12-13T16:32:50.685859Z","agent":"parser","status":"progress","message":"Parsed step join_customer_merchant_device (join)","payload":{"step_id":"join_customer_merchant_device","used_llm":false}}
+{"ts":"2026-12-13T16:32:50.686818Z","agent":"parser","status":"progress","message":"Parsed step derive_fraud_features (derive)","payload":{"step_id":"derive_fraud_features","used_llm":false}}
+{"ts":"2026-12-13T16:32:50.687824Z","agent":"parser","status":"success","message":"Parsed pipeline_a_fraud_enrichment: 4 sources, 4 steps, 1 targets","payload":{"pipeline_id":"pipeline_a_fraud_enrichment"}}
+{"ts":"2026-12-13T16:32:50.688570Z","agent":"builder","status":"start","message":"Building PySpark & DuckDB migration for pipeline_a_fraud_enrichment","payload":{"pipeline_id":"pipeline_a_fraud_enrichment","step_count":4}}
+{"ts":"2026-12-13T16:32:50.721429Z","agent":"builder","status":"progress","message":"Generated PySpark step function step_agg_device_posture","payload":{"step_id":"agg_device_posture","step_type":"aggregate"}}
+{"ts":"2026-12-13T16:32:50.732044Z","agent":"builder","status":"progress","message":"Generated PySpark step function step_filter_valid_txns","payload":{"step_id":"filter_valid_txns","step_type":"filter"}}
+{"ts":"2026-12-13T16:32:50.736102Z","agent":"builder","status":"progress","message":"Generated PySpark step function step_join_customer_merchant_device","payload":{"step_id":"join_customer_merchant_device","step_type":"join"}}
+{"ts":"2026-12-13T16:32:50.741543Z","agent":"builder","status":"progress","message":"Generated PySpark step function step_derive_fraud_features","payload":{"step_id":"derive_fraud_features","step_type":"derive"}}
+{"ts":"2026-12-13T16:32:50.794542Z","agent":"builder","status":"progress","message":"Generated DuckDB legacy baseline SQL for target fact_enriched_transactions","payload":{"target":"fact_enriched_transactions"}}
+{"ts":"2026-12-13T16:32:50.795541Z","agent":"builder","status":"success","message":"Built migration for pipeline_a_fraud_enrichment (4 step functions)","payload":{"assumptions_count":3}}
+{"ts":"2026-12-13T16:32:50.795541Z","agent":"tester","status":"start","message":"Generating 3-tier Parquet test data for pipeline_a_fraud_enrichment","payload":{"seed":42,"scale_rows":100000}}
+{"ts":"2026-12-13T16:32:51.686351Z","agent":"tester","status":"progress","message":"Generated Parquet tiers (edge_cases=5, llm_proposals=1)","payload":{"manifest_path":"runs\\demo_clean_a\\data\\manifest.json"}}
+{"ts":"2026-12-13T16:33:41.801279Z","agent":"tester","status":"success","message":"Initial verification on edge_cases + baseline: PASS","payload":{"baseline_passed":true,"edge_cases_passed":true}}
+{"ts":"2026-12-13T16:33:41.801279Z","agent":"fixer","status":"success","message":"No repairs needed for pipeline_a_fraud_enrichment; parity already achieved.","payload":{"iterations_used":0}}
+{"ts":"2026-12-13T16:34:13.705404Z","agent":"system","status":"success","message":"Run demo_clean_a complete: confidence=100.0/100, passed=True","payload":{"confidence_score":100.0,"passed":true}}

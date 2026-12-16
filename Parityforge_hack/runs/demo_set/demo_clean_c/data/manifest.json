@@ -1,0 +1,99 @@
+{
+  "run_id": "demo_clean_c",
+  "pipeline_id": "pipeline_c_merchant_tier_agg",
+  "seed": 42,
+  "tiers": {
+    "baseline": {
+      "src_bank_txns": {
+        "table": "dataset_2.transactions",
+        "parquet_path": "runs\\demo_clean_c\\data\\baseline\\src_bank_txns.parquet",
+        "row_count": 10000
+      },
+      "src_bank_customers": {
+        "table": "dataset_2.customers",
+        "parquet_path": "runs\\demo_clean_c\\data\\baseline\\src_bank_customers.parquet",
+        "row_count": 60000
+      }
+    },
+    "edge_cases": {
+      "src_bank_txns": {
+        "table": "dataset_2.transactions",
+        "parquet_path": "runs\\demo_clean_c\\data\\edge_cases\\src_bank_txns.parquet",
+        "row_count": 109
+      },
+      "src_bank_customers": {
+        "table": "dataset_2.customers",
+        "parquet_path": "runs\\demo_clean_c\\data\\edge_cases\\src_bank_customers.parquet",
+        "row_count": 92
+      }
+    },
+    "scale": {
+      "src_bank_txns": {
+        "table": "dataset_2.transactions",
+        "parquet_path": "runs\\demo_clean_c\\data\\scale\\src_bank_txns.parquet",
+        "row_count": 100000
+      },
+      "src_bank_customers": {
+        "table": "dataset_2.customers",
+        "parquet_path": "runs\\demo_clean_c\\data\\scale\\src_bank_customers.parquet",
+        "row_count": 60000
+      }
+    }
+  },
+  "edge_cases": [
+    {
+      "case_id": "C_NULL_AND_UNREGISTERED_JOIN",
+      "category": "nulls_left_join",
+      "target_step": "join_customer_master",
+      "targeted_rule": "LEFT JOIN keeps customer_id=0 and NULL customer_id as UNREGISTERED",
+      "source_table": "src_bank_txns",
+      "mutations": {
+        "customer_id": 0
+      }
+    },
+    {
+      "case_id": "C_INT_DIVISION_TRAP",
+      "category": "integer_division",
+      "target_step": "agg_category_monthly",
+      "targeted_rule": "T-SQL integer division (SUM(is_fraud)*100)//COUNT(*) truncates 33.33->33",
+      "source_table": "src_bank_txns",
+      "mutations": {
+        "is_fraud": 1
+      }
+    },
+    {
+      "case_id": "C_CATEGORY_AND_VOLUME_TIERS",
+      "category": "thresholds_and_rounding",
+      "target_step": "derive_fee_components",
+      "targeted_rule": "electronics>=500.0 rate, ROUND(...,2) on .5 boundaries, GOLD>=1M / PLATINUM>=5M tiers",
+      "source_table": "src_bank_txns",
+      "mutations": {
+        "amount": 500.0
+      }
+    },
+    {
+      "case_id": "C_ZERO_FRAUD_AND_NEGATIVE",
+      "category": "empty_and_negatives",
+      "target_step": "agg_category_monthly",
+      "targeted_rule": "0 fraud group + negative amount handling",
+      "source_table": "src_bank_txns",
+      "mutations": {
+        "amount": -10.0,
+        "is_fraud": 0
+      }
+    },
+    {
+      "case_id": "LLM_C_ELECTRONICS_THRESHOLD",
+      "category": "boundary_threshold",
+      "target_step": "derive_fee_components",
+      "targeted_rule": "electronics with amount >= 500.0 uses 0.0225 interchange rate",
+      "source_table": "src_bank_txns",
+      "mutations": {
+        "merchant_category": "electronics",
+        "amount": 500.0,
+        "is_fraud": 1
+      }
+    }
+  ],
+  "llm_proposed_count": 1
+}

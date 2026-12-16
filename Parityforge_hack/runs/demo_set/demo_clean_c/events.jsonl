@@ -1,0 +1,17 @@
+{"ts":"2026-12-13T16:35:18.480037Z","agent":"system","status":"start","message":"Starting ParityForge end-to-end verification for pipeline_c_merchant_tier_agg (mode=replay)","payload":{"pipeline":"pipeline_c_merchant_tier_agg","mode":"replay","seed":42,"scale_rows":100000}}
+{"ts":"2026-12-13T16:35:18.480037Z","agent":"parser","status":"start","message":"Parsing pipeline from pipeline_c_merchant_tier_agg","payload":{"pipeline_dir":"pipelines\\pipeline_c_merchant_tier_agg"}}
+{"ts":"2026-12-13T16:35:18.531519Z","agent":"parser","status":"progress","message":"Parsed step join_customer_master (join)","payload":{"step_id":"join_customer_master","used_llm":false}}
+{"ts":"2026-12-13T16:35:18.531519Z","agent":"parser","status":"progress","message":"Parsed step derive_fee_components (derive)","payload":{"step_id":"derive_fee_components","used_llm":false}}
+{"ts":"2026-12-13T16:35:18.531519Z","agent":"parser","status":"progress","message":"Parsed step agg_category_monthly (aggregate)","payload":{"step_id":"agg_category_monthly","used_llm":false}}
+{"ts":"2026-12-13T16:35:18.531519Z","agent":"parser","status":"success","message":"Parsed pipeline_c_merchant_tier_agg: 2 sources, 3 steps, 1 targets","payload":{"pipeline_id":"pipeline_c_merchant_tier_agg"}}
+{"ts":"2026-12-13T16:35:18.538241Z","agent":"builder","status":"start","message":"Building PySpark & DuckDB migration for pipeline_c_merchant_tier_agg","payload":{"pipeline_id":"pipeline_c_merchant_tier_agg","step_count":3}}
+{"ts":"2026-12-13T16:35:18.546487Z","agent":"builder","status":"progress","message":"Generated PySpark step function step_join_customer_master","payload":{"step_id":"join_customer_master","step_type":"join"}}
+{"ts":"2026-12-13T16:35:18.562214Z","agent":"builder","status":"progress","message":"Generated PySpark step function step_derive_fee_components","payload":{"step_id":"derive_fee_components","step_type":"derive"}}
+{"ts":"2026-12-13T16:35:18.562214Z","agent":"builder","status":"progress","message":"Generated PySpark step function step_agg_category_monthly","payload":{"step_id":"agg_category_monthly","step_type":"aggregate"}}
+{"ts":"2026-12-13T16:35:18.611945Z","agent":"builder","status":"progress","message":"Generated DuckDB legacy baseline SQL for target agg_merchant_monthly_settlement","payload":{"target":"agg_merchant_monthly_settlement"}}
+{"ts":"2026-12-13T16:35:18.611945Z","agent":"builder","status":"success","message":"Built migration for pipeline_c_merchant_tier_agg (3 step functions)","payload":{"assumptions_count":2}}
+{"ts":"2026-12-13T16:35:18.611945Z","agent":"tester","status":"start","message":"Generating 3-tier Parquet test data for pipeline_c_merchant_tier_agg","payload":{"seed":42,"scale_rows":100000}}
+{"ts":"2026-12-13T16:35:26.367842Z","agent":"tester","status":"progress","message":"Generated Parquet tiers (edge_cases=5, llm_proposals=1)","payload":{"manifest_path":"runs\\demo_clean_c\\data\\manifest.json"}}
+{"ts":"2026-12-13T16:36:10.187026Z","agent":"tester","status":"success","message":"Initial verification on edge_cases + baseline: PASS","payload":{"baseline_passed":true,"edge_cases_passed":true}}
+{"ts":"2026-12-13T16:36:10.189030Z","agent":"fixer","status":"success","message":"No repairs needed for pipeline_c_merchant_tier_agg; parity already achieved.","payload":{"iterations_used":0}}
+{"ts":"2026-12-13T16:36:32.130829Z","agent":"system","status":"success","message":"Run demo_clean_c complete: confidence=100.0/100, passed=True","payload":{"confidence_score":100.0,"passed":true}}

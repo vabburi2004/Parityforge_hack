@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/13/2026 10:30:00 AM"
+  DTS:CreatorName="ParityForgeLegacyGen"
+  DTS:DTSID="{C3000001-0001-4000-8000-000000000001}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:ObjectName="pipeline_c_merchant_tier_agg"
+  DTS:PackageType="5"
+  DTS:VersionBuild="1">
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[OLEDB_Retail_DW]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{C3000002-0001-4000-8000-000000000002}"
+      DTS:ObjectName="OLEDB_Retail_DW">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectionString="Data Source=LEGACY-SQL01;Initial Catalog=dataset_2;Provider=SQLNCLI11.1;Integrated Security=SSPI;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\DFT_Merchant_Tier_Settlement"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:Description="Data Flow Task: Tiered merchant fee &amp; fraud settlement aggregation with NULL &amp; integer-division semantics"
+      DTS:DTSID="{C3000003-0001-4000-8000-000000000003}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:ObjectName="DFT_Merchant_Tier_Settlement">
+      <DTS:ObjectData>
+        <pipeline version="1">
+          <components>
+            <component id="1" name="src_bank_txns" componentClassID="Microsoft.OLEDBSource" description="OLE DB Source">
+              <properties>
+                <property name="OpenRowset">[dataset_2].[transactions]</property>
+                <property name="AccessMode">0</property>
+              </properties>
+              <connections>
+                <connection name="OleDbConnection" connectionManagerID="Package.ConnectionManagers[OLEDB_Retail_DW]" />
+              </connections>
+              <outputs>
+                <output id="101" name="OLE DB Source Output">
+                  <outputColumns>
+                    <outputColumn name="transaction_id" dataType="i8" />
+                    <outputColumn name="customer_id" dataType="i8" />
+                    <outputColumn name="transaction_timestamp" dataType="wstr" length="40" />
+                    <outputColumn name="amount" dataType="r8" />
+                    <outputColumn name="merchant_category" dataType="wstr" length="40" />
+                    <outputColumn name="is_fraud" dataType="i4" />
+                    <outputColumn name="year" dataType="i4" />
+                    <outputColumn name="month" dataType="i4" />
+                  </outputColumns>
+                </output>
+              </outputs>
+            </component>
+
+            <component id="2" name="src_bank_customers" componentClassID="Microsoft.OLEDBSource" description="OLE DB Source">
+              <properties>
+                <property name="OpenRowset">[dataset_2].[customers]</property>
+                <property name="AccessMode">0</property>
+              </properties>
+              <connections>
+                <connection name="OleDbConnection" connectionManagerID="Package.ConnectionManagers[OLEDB_Retail_DW]" />
+              </connections>
+              <outputs>
+                <output id="102" name="OLE DB Source Output">
+                  <outputColumns>
+                    <outputColumn name="customer_id" dataType="i8" />
+                  </outputColumns>
+                </output>
+              </outputs>
+            </component>
+
+            <component id="3" name="join_customer_master" componentClassID="Microsoft.Lookup" description="Lookup">
+              <properties>
+                <property name="JoinType">LEFT OUTER JOIN</property>
+                <property name="JoinKeys">customer_id</property>
+                <property name="NoMatchBehavior">Redirect rows to no match output</property>
+                <property name="BusinessRule">Left join transactions to customers; unmatched customer_id (such as 0) becomes UNREGISTERED</property>
+              </properties>
+              <inputs>
+                <input id="2031" name="Lookup Input (Transactions)" />
+                <input id="2032" name="Lookup Reference (Customers)" />
+              </inputs>
+              <outputs>
+                <output id="103" name="Lookup Match Output" />
+              </outputs>
+            </component>
+
+            <component id="4" name="derive_fee_components" componentClassID="Microsoft.DerivedColumn" description="Derived Column">
+              <properties>
+                <property name="BusinessRule">Assign tiered interchange_rate by merchant_category and amount, compute rounded platform_fee, and label customer_match_status</property>
+              </properties>
+              <inputs>
+                <input id="204" name="Derived Column Input" />
+              </inputs>
+              <outputs>
+                <output id="104" name="Derived Column Output">
+                  <outputColumns>
+                    <outputColumn name="customer_match_status" dataType="wstr" length="20">
+                      <properties>
+                        <property name="FriendlyExpression">ISNULL(matched_customer_id) ? "UNREGISTERED" : "REGISTERED"</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn name="interchange_rate" dataType="r8">
+                      <properties>
+                        <property name="FriendlyExpression">merchant_category == "electronics" &amp;&amp; amount &gt;= 500.0 ? 0.0225 : (merchant_category == "travel" ? 0.0250 : (merchant_category == "fashion" || merchant_category == "gaming" ? 0.0175 : 0.0150))</property>
+                      </properties>
+                    </outputColumn>
+                    <outputColumn name="platform_fee" dataType="r8">
+                      <properties>
+                        <property name="FriendlyExpression">ROUND(amount * interchange_rate, 2)</property>
+                      </properties>
+                    </outputColumn>
+                  </outputColumns>
+                </output>
+              </outputs>
+            </component>
+
+            <component id="5" name="agg_category_monthly" componentClassID="Microsoft.Aggregate" description="Aggregate">
+              <properties>
+                <property name="GroupByColumns">year,month,merchant_category,customer_match_status</property>
+                <property name="BusinessRule">Monthly merchant category settlement with T-SQL integer-division trap for legacy fraud_rate_truncated_int_pct, exact decimal fraud_rate_exact_pct, rounded gross_volume/fees, and volume_tier rebate</property>
+              </properties>
+              <inputs>
+                <input id="205" name="Aggregate Input" />
+              </inputs>
+              <outputs>
+                <output id="105" name="Aggregate Output">
+                  <outputColumns>
+                    <outputColumn name="year" aggregationType="GroupBy" sourceColumn="year" />
+                    <outputColumn name="month" aggregationType="GroupBy" sourceColumn="month" />
+                    <outputColumn name="merchant_category" aggregationType="GroupBy" sourceColumn="merchant_category" />
+                    <outputColumn name="customer_match_status" aggregationType="GroupBy" sourceColumn="customer_match_status" />
+                    <outputColumn name="txn_count" aggregationType="CountAll" sourceColumn="*" />
+                    <outputColumn name="fraud_count" aggregationType="Sum" sourceColumn="is_fraud" />
+                    <outputColumn name="gross_volume" aggregationType="Sum" expression="ROUND(SUM(amount), 2)" />
+                    <outputColumn name="total_platform_fees" aggregationType="Sum" expression="ROUND(SUM(platform_fee), 2)" />
+                  </outputColumns>
+                </output>
+              </outputs>
+            </component>
+
+            <component id="6" name="agg_merchant_monthly_settlement" componentClassID="Microsoft.OLEDBDestination" description="OLE DB Destination">
+              <properties>
+                <property name="OpenRowset">[dbo].[agg_merchant_monthly_settlement]</property>
+                <property name="AccessMode">3</property>
+              </properties>
+              <connections>
+                <connection name="OleDbConnection" connectionManagerID="Package.ConnectionManagers[OLEDB_Retail_DW]" />
+              </connections>
+              <inputs>
+                <input id="206" name="OLE DB Destination Input">
+                  <inputColumns>
+                    <inputColumn name="year" />
+                    <inputColumn name="month" />
+                    <inputColumn name="merchant_category" />
+                    <inputColumn name="customer_match_status" />
+                    <inputColumn name="txn_count" />
+                    <inputColumn name="fraud_count" />
+                    <inputColumn name="fraud_rate_truncated_int_pct" />
+                    <inputColumn name="fraud_rate_exact_pct" />
+                    <inputColumn name="gross_volume" />
+                    <inputColumn name="total_platform_fees" />
+                    <inputColumn name="volume_tier" />
+                    <inputColumn name="tier_rebate_amt" />
+                  </inputColumns>
+                </input>
+              </inputs>
+            </component>
+          </components>
+
+          <paths>
+            <path id="301" name="Txns_To_Lookup" startId="101" endId="2031" />
+            <path id="302" name="Customers_To_Lookup" startId="102" endId="2032" />
+            <path id="303" name="Lookup_To_Derive" startId="103" endId="204" />
+            <path id="304" name="Derive_To_Agg" startId="104" endId="205" />
+            <path id="305" name="Agg_To_Dest" startId="105" endId="206" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+</DTS:Executable>

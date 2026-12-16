@@ -1,0 +1,229 @@
+{
+  "pipeline_id": "pipeline_a_fraud_enrichment",
+  "sources": [
+    {
+      "name": "src_transactions",
+      "table": "dataset_1.transactions",
+      "columns": [
+        {
+          "name": "transaction_id",
+          "type": "string"
+        },
+        {
+          "name": "customer_id",
+          "type": "string"
+        },
+        {
+          "name": "merchant_id",
+          "type": "string"
+        },
+        {
+          "name": "timestamp",
+          "type": "timestamp"
+        },
+        {
+          "name": "amount",
+          "type": "double"
+        },
+        {
+          "name": "currency",
+          "type": "string"
+        },
+        {
+          "name": "payment_method",
+          "type": "string"
+        },
+        {
+          "name": "transaction_type",
+          "type": "string"
+        },
+        {
+          "name": "IP_country",
+          "type": "string"
+        },
+        {
+          "name": "international",
+          "type": "string"
+        },
+        {
+          "name": "failed_login_attempts",
+          "type": "int"
+        },
+        {
+          "name": "average_spending_30d",
+          "type": "double"
+        },
+        {
+          "name": "merchant_risk",
+          "type": "double"
+        },
+        {
+          "name": "fraud_probability",
+          "type": "double"
+        },
+        {
+          "name": "is_fraud",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "name": "src_customers",
+      "table": "dataset_1.customers",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "string"
+        },
+        {
+          "name": "country",
+          "type": "string"
+        },
+        {
+          "name": "city",
+          "type": "string"
+        },
+        {
+          "name": "annual_income",
+          "type": "bigint"
+        },
+        {
+          "name": "credit_score",
+          "type": "int"
+        },
+        {
+          "name": "customer_since",
+          "type": "date"
+        },
+        {
+          "name": "account_type",
+          "type": "string"
+        },
+        {
+          "name": "risk_level",
+          "type": "string"
+        },
+        {
+          "name": "loan_status",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "src_merchants",
+      "table": "dataset_1.merchants",
+      "columns": [
+        {
+          "name": "merchant_id",
+          "type": "string"
+        },
+        {
+          "name": "merchant_name",
+          "type": "string"
+        },
+        {
+          "name": "category",
+          "type": "string"
+        },
+        {
+          "name": "country",
+          "type": "string"
+        },
+        {
+          "name": "risk_score",
+          "type": "double"
+        },
+        {
+          "name": "fraud_history",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "src_devices",
+      "table": "dataset_1.devices",
+      "columns": [
+        {
+          "name": "device_id",
+          "type": "string"
+        },
+        {
+          "name": "customer_id",
+          "type": "string"
+        },
+        {
+          "name": "rooted",
+          "type": "string"
+        },
+        {
+          "name": "trusted_device",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "agg_device_posture",
+      "type": "aggregate",
+      "inputs": [
+        "src_devices"
+      ],
+      "sql": "SELECT customer_id, COUNT(*) AS device_count, MAX(CASE WHEN rooted = 'Yes' THEN 1 ELSE 0 END) AS has_rooted_device, SUM(CASE WHEN trusted_device = 'Yes' THEN 1 ELSE 0 END) AS trusted_device_count FROM dataset_1.devices GROUP BY customer_id",
+      "business_rule": "Pre-aggregate device posture per customer_id so multi-device customers do not fan out transactions"
+    },
+    {
+      "id": "filter_valid_txns",
+      "type": "filter",
+      "inputs": [
+        "src_transactions"
+      ],
+      "sql": "SELECT transaction_id, customer_id, merchant_id, CAST([timestamp] AS DATETIME2) AS transaction_ts, amount, currency, payment_method, transaction_type, IP_country, international, failed_login_attempts, average_spending_30d, merchant_risk, fraud_probability, is_fraud FROM dataset_1.transactions WHERE transaction_type IN ('Purchase', 'Transfer') AND amount > 0 AND CAST([timestamp] AS DATETIME2) >= CAST('2025-01-01 00:00:00' AS DATETIME2)",
+      "business_rule": "Filter rows satisfying: transaction_type IN ('Purchase', 'Transfer') AND amount > 0 AND CAST([timestamp] AS DATETIME2) >= CAST('2025-01-01 00:00:00' AS DATETIME2)"
+    },
+    {
+      "id": "join_customer_merchant_device",
+      "type": "join",
+      "inputs": [
+        "filter_valid_txns",
+        "src_customers",
+        "src_merchants",
+        "agg_device_posture"
+      ],
+      "sql": "SELECT t.transaction_id, t.customer_id, t.merchant_id, m.merchant_name, t.transaction_ts, t.transaction_type, t.amount, t.IP_country, t.international, t.failed_login_attempts, t.average_spending_30d, t.merchant_risk, t.fraud_probability, t.is_fraud, c.country AS customer_country, c.customer_since, c.loan_status, m.fraud_history, d.has_rooted_device FROM filter_valid_txns AS t LEFT JOIN dataset_1.customers AS c ON t.customer_id = c.customer_id INNER JOIN dataset_1.merchants AS m ON t.merchant_id = m.merchant_id LEFT JOIN agg_device_posture AS d ON t.customer_id = d.customer_id",
+      "business_rule": "Combine filter_valid_txns, src_customers, src_merchants, agg_device_posture via LEFT OUTER JOIN customers, INNER JOIN merchants, LEFT OUTER JOIN agg_device_posture on customer_id;merchant_id;customer_id."
+    },
+    {
+      "id": "derive_fraud_features",
+      "type": "derive",
+      "inputs": [
+        "join_customer_merchant_device"
+      ],
+      "sql": "SELECT transaction_id, customer_id, merchant_id, merchant_name, transaction_ts, transaction_type, amount, ROUND(amount * (1.0 + IIF(international = 'Yes', 0.025, 0.0)), 2) AS adjusted_exposure_inr, ROUND(amount / NULLIF(average_spending_30d, 0.0), 4) AS spending_velocity_ratio, ISNULL(loan_status, 'No_Loan') AS loan_status_clean, DATEDIFF(DAY, CAST(CAST(customer_since AS DATE) AS DATETIME2), CAST(CAST(transaction_ts AS DATE) AS DATETIME2)) AS customer_tenure_days, CASE WHEN UPPER(IP_country) <> UPPER(customer_country) THEN 1 ELSE 0 END AS cross_border_mismatch, ISNULL(has_rooted_device, 0) AS has_rooted_device_flag, CASE WHEN fraud_probability >= 0.75 OR (fraud_history = 'Yes' AND ISNULL(has_rooted_device, 0) = 1) THEN 'CRITICAL' WHEN merchant_risk >= 0.50 OR failed_login_attempts >= 3 THEN 'ELEVATED' ELSE 'STANDARD' END AS composite_risk_tier, is_fraud FROM join_customer_merchant_device",
+      "business_rule": "Normalize NULL loan_status, compute velocity ratio, tenure days, cross-border mismatch, FX-adjusted exposure, and composite risk tier"
+    }
+  ],
+  "targets": [
+    {
+      "name": "fact_enriched_transactions",
+      "from_step": "derive_fraud_features",
+      "columns": [
+        "transaction_id",
+        "customer_id",
+        "merchant_id",
+        "merchant_name",
+        "transaction_ts",
+        "transaction_type",
+        "amount",
+        "adjusted_exposure_inr",
+        "spending_velocity_ratio",
+        "loan_status_clean",
+        "customer_tenure_days",
+        "cross_border_mismatch",
+        "has_rooted_device_flag",
+        "composite_risk_tier",
+        "is_fraud"
+      ]
+    }
+  ]
+}

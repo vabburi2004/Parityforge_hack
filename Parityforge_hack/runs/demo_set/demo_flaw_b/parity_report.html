@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParityForge Proof Report — pipeline_b_account_risk_scd2</title>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111827; --border: #1f2937;
+      --text: #e5e7eb; --muted: #9ca3af; --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 32px 24px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #064e3b, #0f172a);
+      border: 1px solid #10b981; border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 24px; }
+    .hero .sub { color: #cbd5e1; font-size: 14px; }
+    .score-box { text-align: right; }
+    .score-val { font-size: 38px; font-weight: 800; color: #34d399; }
+    .score-lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #cbd5e1; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px 24px; margin-bottom: 20px;
+    }
+    h2 { margin: 0 0 14px; font-size: 18px; color: var(--accent); }
+    h3 { margin: 12px 0 8px; font-size: 14px; color: var(--muted); text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; background: #0f172a; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge.pass { background: #065f46; color: #a7f3d0; }
+    .badge.fail { background: #991b1b; color: #fecaca; }
+    .chip { background: #1e293b; color: #93c5fd; padding: 2px 8px; border-radius: 6px; font-size: 11px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    pre {
+      background: #020617; border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+      overflow-x: auto; font-size: 12px; line-height: 1.45; color: #e2e8f0; max-height: 460px;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .meta { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: #cbd5e1; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div>
+        <div class="badge pass">PARITY ACHIEVED</div>
+        <h1>ParityForge Proof Certificate &mdash; <code>pipeline_b_account_risk_scd2</code></h1>
+        <div class="sub">We don't ask you to trust the migration. We prove it.</div>
+        <div class="meta">
+          <span><strong>Run ID:</strong> <code>demo_flaw_b</code></span>
+          <span><strong>Generated:</strong> 2026-12-14T08:31:49.787414+00:00</span>
+          <span><strong>Fix Iterations:</strong> 1 / 5</span>
+          <span><strong>Scale (100k):</strong> DuckDB 2.14s vs PySpark 21.02s</span>
+        </div>
+      </div>
+      <div class="score-box">
+        <div class="score-val">98.00 / 100</div>
+        <div class="score-lbl">Confidence Score</div>
+      </div>
+    </div>
+
+    
+        <section class="card">
+          <h2>1. Lineage &amp; Business Rules</h2>
+          <div class="grid-2">
+            <div><h3>Sources</h3><ul><li><code>src_financial_txns</code> &larr; <strong>dataset_3.Financial_Transactions</strong> (10 cols)</li></ul></div>
+            <div><h3>Targets</h3><ul><li><code>dim_account_risk_scd2</code> &larr; <code>build_scd2_history</code> (9 cols)</li></ul></div>
+          </div>
+          <h3>Transformation Steps</h3>
+          <table>
+            <thead><tr><th>Step ID</th><th>Type</th><th>Inputs</th><th>Business Rule</th></tr></thead>
+            <tbody><tr><td><code>derive_risk_state</code></td><td><span class='chip'>derive</span></td><td>src_financial_txns</td><td>Classify sender account risk_band, balance_tier, and AML monitoring_flag per transfer event</td></tr><tr><td><code>filter_state_changes</code></td><td><span class='chip'>filter</span></td><td>derive_risk_state</td><td>Collapse consecutive unchanged (risk_band, balance_tier, monitoring_flag) states ordered by (event_ts, Transaction_ID)</td></tr><tr><td><code>build_scd2_history</code></td><td><span class='chip'>scd2</span></td><td>filter_state_changes</td><td>Compute SCD Type 2 effective_from, effective_to (next event minus 1s or 9999-12-31 23:59:59), and is_current flag</td></tr></tbody>
+          </table>
+        </section>
+        
+
+    <section class="card">
+      <h2>2. Per-Target Parity Diffs</h2>
+      <table>
+        <thead>
+          <tr><th>Tier</th><th>Target</th><th>Legacy Rows</th><th>PySpark Rows</th><th>Missing</th><th>Extra</th><th>Col Mismatches</th><th>Status</th></tr>
+        </thead>
+        <tbody><tr><td>edge_cases</td><td><code>dim_account_risk_scd2</code></td><td class='num'>52</td><td class='num'>52</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td><span class="badge pass">PASS</span></td></tr><tr><td>baseline</td><td><code>dim_account_risk_scd2</code></td><td class='num'>7,872</td><td class='num'>7,872</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td><span class="badge pass">PASS</span></td></tr><tr><td>scale</td><td><code>dim_account_risk_scd2</code></td><td class='num'>48,160</td><td class='num'>48,160</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td><span class="badge pass">PASS</span></td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>3. Edge-Case Coverage Matrix</h2>
+      <table>
+        <thead><tr><th>Case ID</th><th>Category</th><th>Targeted Rule</th><th>Status</th><th>Details</th></tr></thead>
+        <tbody><tr><td><code>B_SCD2_NEW_KEY</code></td><td>scd2_new</td><td>Single event creates version 1 with sentinel 9999-12-31 23:59:59 and is_current=1</td><td><span class="badge pass">PASS</span></td><td>Exact parity</td></tr><tr><td><code>B_SCD2_UNCHANGED_COLLAPSE</code></td><td>scd2_unchanged</td><td>Consecutive identical states collapse via LAG change detection</td><td><span class="badge pass">PASS</span></td><td>Exact parity</td></tr><tr><td><code>B_SCD2_REVERTED_STATE</code></td><td>scd2_reinsert</td><td>LOW-&gt;HIGH-&gt;LOW produces 3 distinct SCD2 versions</td><td><span class="badge pass">PASS</span></td><td>Exact parity</td></tr><tr><td><code>B_TIMESTAMP_TIE_AND_THRESHOLDS</code></td><td>thresholds_and_ties</td><td>Tie-break by Transaction_ID + exact &gt;=25.0 / &gt;=70.0 / &gt;=100000.0 boundaries</td><td><span class="badge pass">PASS</span></td><td>Exact parity</td></tr><tr><td><code>B_NULL_MEASURES</code></td><td>nulls</td><td>NULL risk/balance measures resolve cleanly to ELSE branches</td><td><span class="badge pass">PASS</span></td><td>Exact parity</td></tr><tr><td><code>LLM_B_EXACT_BALANCE_THRESHOLD</code></td><td>boundary_threshold</td><td>Balance_After &gt;= 100000.0 assigns WHALE tier</td><td><span class="badge pass">PASS</span></td><td>Exact parity</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>4. Side-by-Side Code Proof</h2>
+      <div class="grid-2">
+        <div>
+          <h3>Legacy Baseline SQL (DuckDB)</h3>
+          <pre><code>-- Target: dim_account_risk_scd2
+WITH derive_risk_state AS (
+SELECT Sender_Account_ID AS account_id, Transaction_ID AS last_txn_id, CAST(Transaction_Timestamp AS TIMESTAMP) AS event_ts, CASE WHEN Sender_Account_Risk_Score &gt;= 50.0 OR IP_Risk_Score &gt;= 70.0 THEN &#x27;HIGH&#x27; WHEN Sender_Account_Risk_Score &gt;= 25.0 THEN &#x27;MEDIUM&#x27; ELSE &#x27;LOW&#x27; END AS risk_band, CASE WHEN Balance_After &gt;= 100000.0 THEN &#x27;WHALE&#x27; WHEN Balance_After &gt;= 10000.0 THEN &#x27;CORE&#x27; ELSE &#x27;LOW_BAL&#x27; END AS balance_tier, CASE WHEN Cross_Region_Flag = 1 AND Rapid_Transfer_Flag = 1 THEN &#x27;ENHANCED_AML&#x27; ELSE &#x27;STANDARD&#x27; END AS monitoring_flag FROM dataset_3.Financial_Transactions
+), lagged_states AS (
+SELECT account_id, last_txn_id, event_ts, risk_band, balance_tier, monitoring_flag, LAG(risk_band) OVER (PARTITION BY account_id ORDER BY event_ts ASC NULLS FIRST, last_txn_id ASC NULLS FIRST) AS prev_risk_band, LAG(balance_tier) OVER (PARTITION BY account_id ORDER BY event_ts ASC NULLS FIRST, last_txn_id ASC NULLS FIRST) AS prev_balance_tier, LAG(monitoring_flag) OVER (PARTITION BY account_id ORDER BY event_ts ASC NULLS FIRST, last_txn_id ASC NULLS FIRST) AS prev_monitoring_flag FROM derive_risk_state
+), filter_state_changes AS (
+SELECT account_id, last_txn_id, event_ts, risk_band, balance_tier, monitoring_flag FROM lagged_states WHERE prev_risk_band IS NULL OR risk_band &lt;&gt; prev_risk_band OR balance_tier &lt;&gt; prev_balance_tier OR monitoring_flag &lt;&gt; prev_monitoring_flag
+), build_scd2_history AS (
+SELECT account_id, ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY event_ts ASC NULLS FIRST, last_txn_id ASC NULLS FIRST) AS version_seq, risk_band, balance_tier, monitoring_flag, last_txn_id, event_ts AS effective_from, COALESCE(LEAD(event_ts) OVER (PARTITION BY account_id ORDER BY event_ts ASC NULLS FIRST, last_txn_id ASC NULLS FIRST) + INTERVAL (-1) SECOND, CAST(&#x27;9999-12-31 23:59:59&#x27; AS TIMESTAMP)) AS effective_to, CASE WHEN LEAD(event_ts) OVER (PARTITION BY account_id ORDER BY event_ts ASC NULLS FIRST, last_txn_id ASC NULLS FIRST) IS NULL THEN 1 ELSE 0 END AS is_current FROM filter_state_changes
+)
+SELECT * FROM build_scd2_history;</code></pre>
+        </div>
+        <div>
+          <h3>Migrated PySpark (DataFrame API)</h3>
+          <pre><code>&quot;&quot;&quot;Auto-generated PySpark migration for pipeline_b_account_risk_scd2 (ParityForge).&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from pyspark.sql import DataFrame, SparkSession, Window
+from pyspark.sql import functions as F
+from pyspark.sql.types import DoubleType
+
+
+def _pf_round(val: float | None, scale: int = 0) -&gt; float | None:
+    &quot;&quot;&quot;IEEE-754 exact rounding matching legacy C/DuckDB double ROUND semantics.&quot;&quot;&quot;
+    if val is None:
+        return None
+    return float(round(float(val), int(scale)))
+
+
+def create_spark_session(app_name: str = &#x27;pipeline_b_account_risk_scd2&#x27;) -&gt; SparkSession:
+    &quot;&quot;&quot;Create a local-mode SparkSession for deterministic execution.&quot;&quot;&quot;
+    spark = SparkSession.builder.appName(app_name).master(&quot;local[*]&quot;).getOrCreate()
+    spark.udf.register(&quot;pf_round&quot;, _pf_round, DoubleType())
+    return spark
+
+
+def step_derive_risk_state(src_financial_txns: DataFrame) -&gt; DataFrame:
+    &quot;&quot;&quot;Classify sender account risk_band, balance_tier, and AML monitoring_flag per transfer event&quot;&quot;&quot;
+    df = src_financial_txns
+    df = df.select(
+        F.expr(&#x27;Sender_Account_ID&#x27;).alias(&#x27;account_id&#x27;),
+        F.expr(&#x27;Transaction_ID&#x27;).alias(&#x27;last_txn_id&#x27;),
+        F.expr(&#x27;CAST(Transaction_Timestamp AS TIMESTAMP)&#x27;).alias(&#x27;event_ts&#x27;),
+        F.expr(&quot;CASE WHEN Sender_Account_Risk_Score &gt;= 50.0 OR IP_Risk_Score &gt;= 70.0 THEN &#x27;HIGH&#x27; WHEN Sender_Account_Risk_Score &gt;= 25.0 THEN &#x27;MEDIUM&#x27; ELSE &#x27;LOW&#x27; END&quot;).alias(&#x27;risk_band&#x27;),
+        F.expr(&quot;CASE WHEN Balance_After &gt;= 100000.0 THEN &#x27;WHALE&#x27; WHEN Balance_After &gt;= 10000.0 THEN &#x27;CORE&#x27; ELSE &#x27;LOW_BAL&#x27; END&quot;).alias(&#x27;balance_tier&#x27;),
+        F.expr(&quot;CASE WHEN Cross_Region_Flag = 1 AND Rapid_Transfer_Flag = 1 THEN &#x27;ENHANCED_AML&#x27; ELSE &#x27;STANDARD&#x27; END&quot;).alias(&#x27;monitoring_flag&#x27;)
+    )
+    return df
+
+
+def step_filter_state_changes(derive_risk_state: DataFrame) -&gt; DataFrame:
+    &quot;&quot;&quot;Collapse consecutive unchanged (risk_band, balance_tier, monitoring_flag) states ordered by (event_ts, Transaction_ID)&quot;&quot;&quot;
+    # Helper CTE: lagged_states
+    df = derive_risk_state
+    df = df.select(
+        F.col(&#x27;account_id&#x27;),
+        F.col(&#x27;last_txn_id&#x27;),
+        F.col(&#x27;event_ts&#x27;),
+        F.col(&#x27;risk_band&#x27;),
+        F.col(&#x27;balance_tier&#x27;),
+        F.col(&#x27;monitoring_flag&#x27;),
+        F.expr(&#x27;LAG(risk_band) OVER (PARTITION BY account_id ORDER BY event_ts ASC, last_txn_id ASC)&#x27;).alias(&#x27;prev_risk_band&#x27;),
+        F.expr(&#x27;LAG(balance_tier) OVER (PARTITION BY account_id ORDER BY event_ts ASC, last_txn_id ASC)&#x27;).alias(&#x27;prev_balance_tier&#x27;),
+        F.expr(&#x27;LAG(monitoring_flag) OVER (PARTITION BY account_id ORDER BY event_ts ASC, last_txn_id ASC)&#x27;).alias(&#x27;prev_monitoring_flag&#x27;)
+    )
+    lagged_states = df
+    df = lagged_states
+    df = df.filter(F.expr(&#x27;prev_risk_band IS NULL OR risk_band &lt;&gt; prev_risk_band OR balance_tier &lt;&gt; prev_balance_tier OR monitoring_flag &lt;&gt; prev_monitoring_flag&#x27;))
+    df = df.select(
+        F.col(&#x27;account_id&#x27;),
+        F.col(&#x27;last_txn_id&#x27;),
+        F.col(&#x27;event_ts&#x27;),
+        F.col(&#x27;risk_band&#x27;),
+        F.col(&#x27;balance_tier&#x27;),
+        F.col(&#x27;monitoring_flag&#x27;)
+    )
+    return df
+
+
+def step_build_scd2_history(filter_state_changes: DataFrame) -&gt; DataFrame:
+    &quot;&quot;&quot;Compute SCD Type 2 effective_from, effective_to (next event minus 1s or 9999-12-31 23:59:59), and is_current flag&quot;&quot;&quot;
+    df = filter_state_changes
+    df = df.select(
+        F.col(&#x27;account_id&#x27;),
+        F.expr(&#x27;ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY event_ts ASC, last_txn_id ASC)&#x27;).alias(&#x27;version_seq&#x27;),
+        F.col(&#x27;risk_band&#x27;),
+        F.col(&#x27;balance_tier&#x27;),
+        F.col(&#x27;monitoring_flag&#x27;),
+        F.col(&#x27;last_txn_id&#x27;),
+        F.expr(&#x27;event_ts&#x27;).alias(&#x27;effective_from&#x27;),
+        F.expr(&quot;COALESCE(TIMESTAMPADD(SECOND, -1, LEAD(event_ts) OVER (PARTITION BY account_id ORDER BY event_ts ASC, last_txn_id ASC)), CAST(&#x27;9999-12-31 23:59:59&#x27; AS TIMESTAMP))&quot;).alias(&#x27;effective_to&#x27;),
+        F.expr(&#x27;CASE WHEN LEAD(event_ts) OVER (PARTITION BY account_id ORDER BY event_ts ASC, last_txn_id ASC) IS NULL THEN 1 ELSE 0 END&#x27;).alias(&#x27;is_current&#x27;)
+    )
+    return df
+
+
+def run_pipeline(spark: SparkSession, sources: dict[str, DataFrame]) -&gt; dict[str, DataFrame]:
+    &quot;&quot;&quot;Execute all pipeline steps in topological order and return target DataFrames.&quot;&quot;&quot;
+    src_financial_txns = sources[&#x27;src_financial_txns&#x27;]
+    derive_risk_state = step_derive_risk_state(src_financial_txns)
+    filter_state_changes = step_filter_state_changes(derive_risk_state)
+    build_scd2_history = step_build_scd2_history(filter_state_changes)
+    return {&#x27;dim_account_risk_scd2&#x27;: build_scd2_history}
+</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>5. Governance &amp; Compliance Attestation</h2>
+      <ul>
+        <li>Data Classification: <strong>100% synthetic / non-PII datasets</strong> (verified via <code>docs/dataset_audit.md</code>).</li>
+        <li>Model Boundary: Raw dataset rows are never transmitted to LLMs; prompts contain schemas, business rules, and aggregate stats only at <code>temperature=0</code>.</li>
+        <li>Reproducibility: Deterministic seed &amp; SHA-256 prompt-hashed cache under <code>cache/</code>.</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>
